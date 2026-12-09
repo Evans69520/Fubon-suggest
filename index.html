@@ -444,6 +444,26 @@
         <div id="overridePanel" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-2">
           <p class="text-xs text-stone-500 mb-2">留空則使用系統自動加總值；輸入任何文字可立即覆蓋該格顯示內容。</p>
           <div id="overrideInputsGrid" class="grid grid-cols-2 gap-2.5"></div>
+          <div class="mt-3 pt-3 border-t border-stone-100 space-y-2">
+            <div class="text-xs font-semibold text-indigo-900">自由新增額外項目（直接顯示於圖表對應象限）</div>
+            <div class="grid grid-cols-12 gap-1.5 items-center">
+              <select id="extraQuadSel" class="col-span-3 rounded-lg border border-stone-300 px-2 py-1.5 text-xs bg-white">
+                <option value="大疾病">大疾病</option>
+                <option value="小疾病">小疾病</option>
+                <option value="小意外">小意外</option>
+                <option value="大意外">大意外</option>
+              </select>
+              <input id="extraLabelInp" type="text" placeholder="項目（如：長照）"
+                class="col-span-4 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <input id="extraValInp" type="text" placeholder="內容（如：月扶助3萬）"
+                class="col-span-3 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              <button id="btnAddExtra" type="button"
+                class="col-span-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-1.5 transition">
+                ＋新增
+              </button>
+            </div>
+            <div id="customExtrasList" class="space-y-1"></div>
+          </div>
           <div class="pt-2 flex justify-end">
             <button id="btnResetOverrides" type="button"
               class="text-xs font-medium text-stone-600 hover:text-stone-900 underline">
@@ -590,6 +610,7 @@
 
             <text x="688" y="534" text-anchor="end" fill="#2B1699" font-size="27" font-weight="700" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">燒燙傷</text>
             <text id="svg_burn" x="706" y="534" fill="#52483E" font-size="27" font-weight="500" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">20~92.5萬</text>
+            <g id="svg_customExtras"></g>
           </svg>
           <!-- View 2: 醫療前中後 (4:3 Editorial Card Design) -->
           <svg id="medicalStagesSvg" viewBox="0 0 1000 750" xmlns="http://www.w3.org/2000/svg"
@@ -963,7 +984,7 @@
       teamConfig.customProducts.forEach(cp => {
         riders[cp.code] = { enabled: false, amount: cp.defaultAmt || 1 };
       });
-      return { clientName: "Evans", clientAge: 50, riders, overrides: {}, cancerNewText: "", waiver: { has: false, types: [], custom: "" } };
+      return { clientName: "Evans", clientAge: 50, riders, overrides: {}, customExtras: [], cancerNewText: "", waiver: { has: false, types: [], custom: "" } };
     }
 
     let state = buildDefaultEvansState();
@@ -1881,6 +1902,7 @@
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
       }
+      renderCustomExtrasSvg();
       const aoEl = document.getElementById("svg_accOut");
       if (aoEl) {
         const aoLen = (values.accOut || "").length;
@@ -2203,6 +2225,15 @@
         addTxt(values.disability, 7.02, 4.42, 1.95, 0.46, { size: 20 });
         addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
+        const pptxExCounts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+        (state.customExtras || []).forEach(ex => {
+          const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
+          const i = pptxExCounts[ex.quad] || 0;
+          pptxExCounts[ex.quad] = i + 1;
+          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.24;
+          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.40, 0.36, { size: ex.label.length > 4 ? 14 : 17, bold: true, color: "2B1699" });
+          addTxt(ex.val, cfg.xVal / 100, yIn, 1.80, 0.36, { size: ex.val.length > 9 ? 13 : 16 });
+        });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
         slide.addNotes(`${clientName}（${state.clientAge}歲）雙十字保障加總明細：\n` + noteLines.join("\n"));
@@ -2820,6 +2851,7 @@
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
       }
+      renderCustomExtrasSvg();
       const aoEl = document.getElementById("svg_accOut");
       if (aoEl) {
         const aoLen = (values.accOut || "").length;
@@ -3049,6 +3081,76 @@
       }, 3000);
     }
 
+
+    const EXTRA_QUAD_LAYOUT = {
+      "小疾病": { xLbl: 165, xVal: 315, y0: 310, dy: 26 },
+      "小意外": { xLbl: 602, xVal: 706, y0: 310, dy: 26 },
+      "大疾病": { xLbl: 165, xVal: 270, y0: 602, dy: 28 },
+      "大意外": { xLbl: 602, xVal: 706, y0: 574, dy: 28 }
+    };
+
+    function renderCustomExtrasUI() {
+      const box = document.getElementById("customExtrasList");
+      if (!box) return;
+      const list = Array.isArray(state.customExtras) ? state.customExtras : [];
+      if (list.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = "";
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 rounded-lg bg-indigo-50/70 border border-indigo-100 px-2.5 py-1 text-xs";
+        row.innerHTML = `<span class="text-stone-700 truncate"><strong class="text-indigo-900">[${item.quad}]</strong> ${escapeHtml(item.label)}：${escapeHtml(item.val)}</span>`;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "text-stone-400 hover:text-rose-600 font-bold px-1";
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          state.customExtras.splice(idx, 1);
+          renderCustomExtrasUI();
+          renderAll();
+        });
+        row.appendChild(del);
+        box.appendChild(row);
+      });
+    }
+
+    function renderCustomExtrasSvg() {
+      const g = document.getElementById("svg_customExtras");
+      if (!g) return;
+      g.innerHTML = "";
+      const list = Array.isArray(state.customExtras) ? state.customExtras : [];
+      const counts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+      const ns = "http://www.w3.org/2000/svg";
+      list.forEach(item => {
+        const cfg = EXTRA_QUAD_LAYOUT[item.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
+        const idx = counts[item.quad] || 0;
+        counts[item.quad] = idx + 1;
+        const y = cfg.y0 + idx * cfg.dy;
+
+        const tLbl = document.createElementNS(ns, "text");
+        tLbl.setAttribute("x", cfg.xLbl);
+        tLbl.setAttribute("y", y);
+        tLbl.setAttribute("fill", "#2B1699");
+        tLbl.setAttribute("font-size", item.label.length > 4 ? "19" : "23");
+        tLbl.setAttribute("font-weight", "700");
+        tLbl.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
+        tLbl.textContent = item.label;
+        g.appendChild(tLbl);
+
+        const tVal = document.createElementNS(ns, "text");
+        tVal.setAttribute("x", cfg.xVal);
+        tVal.setAttribute("y", y);
+        tVal.setAttribute("fill", "#52483E");
+        tVal.setAttribute("font-size", item.val.length > 9 ? "18" : "22");
+        tVal.setAttribute("font-weight", "500");
+        tVal.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
+        tVal.textContent = item.val;
+        g.appendChild(tVal);
+      });
+    }
+
     function buildMedicalStagesData(values) {
       const col1 = [];
       if (values.ci) col1.push({ label: "重大傷病", val: values.ci });
@@ -3084,6 +3186,20 @@
       if (values.lifeAmt) col4.push({ label: "一般壽險", val: values.lifeAmt });
       if (values.death) col4.push({ label: "意外身故", val: values.death });
 
+      (state.customExtras || []).forEach(ex => {
+        if (ex.quad === "大疾病") col1.push({ label: ex.label, val: ex.val });
+        else if (ex.quad === "小疾病") {
+          const g = col2Groups.find(x => x.title.startsWith("醫療"));
+          if (g) g.items.push({ label: ex.label, val: ex.val });
+          else col2Groups.push({ title: "醫療（疾病）", color: "#5B21B6", items: [{ label: ex.label, val: ex.val }] });
+        } else if (ex.quad === "小意外") {
+          const g = col2Groups.find(x => x.title.startsWith("意外"));
+          if (g) g.items.push({ label: ex.label, val: ex.val });
+          else col2Groups.push({ title: "意外傷害", color: "#B45309", items: [{ label: ex.label, val: ex.val }] });
+        } else if (ex.quad === "大意外") {
+          col4.push({ label: ex.label, val: ex.val });
+        }
+      });
       return { col1, col2Groups, col3, col4 };
     }
 
@@ -3333,6 +3449,15 @@
         addTxt(values.disability, 7.02, 4.42, 1.95, 0.46, { size: 20 });
         addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
+        const pptxExCounts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+        (state.customExtras || []).forEach(ex => {
+          const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
+          const i = pptxExCounts[ex.quad] || 0;
+          pptxExCounts[ex.quad] = i + 1;
+          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.24;
+          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.40, 0.36, { size: ex.label.length > 4 ? 14 : 17, bold: true, color: "2B1699" });
+          addTxt(ex.val, cfg.xVal / 100, yIn, 1.80, 0.36, { size: ex.val.length > 9 ? 13 : 16 });
+        });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
         slide.addNotes(`${clientName}（${state.clientAge}歲）雙十字保障加總明細：\n` + noteLines.join("\n"));
@@ -3725,6 +3850,8 @@
       state.clientAge = 30;
       Object.keys(state.riders).forEach(k => { state.riders[k].enabled = false; });
       state.overrides = {};
+      state.customExtras = [];
+      renderCustomExtrasUI();
       listedProductCodes.clear();
       sessionAiProducts = [];
       uploadedFileHistory = [];
@@ -3820,9 +3947,27 @@
       const hidden = panel.classList.toggle("hidden");
       document.getElementById("overrideChevron").textContent = hidden ? "展開 ▼" : "收合 ▲";
     });
+    document.getElementById("btnAddExtra").addEventListener("click", () => {
+      const quad = document.getElementById("extraQuadSel").value;
+      const label = document.getElementById("extraLabelInp").value.trim();
+      const val = document.getElementById("extraValInp").value.trim();
+      if (!label || !val) {
+        showToast("請輸入項目名稱與金額／內容", "error");
+        return;
+      }
+      if (!Array.isArray(state.customExtras)) state.customExtras = [];
+      state.customExtras.push({ quad, label, val });
+      document.getElementById("extraLabelInp").value = "";
+      document.getElementById("extraValInp").value = "";
+      renderCustomExtrasUI();
+      renderAll();
+      showToast(`已新增「${quad}｜${label}」`);
+    });
     document.getElementById("btnResetOverrides").addEventListener("click", () => {
       state.overrides = {};
+      state.customExtras = [];
       buildOverrideInputs();
+      renderCustomExtrasUI();
       renderAll();
       showToast("已恢復全部自動計算");
     });
