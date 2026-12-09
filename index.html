@@ -2739,13 +2739,32 @@
 
         const titleWrap = document.createElement("div");
         titleWrap.className = "min-w-0";
-        titleWrap.innerHTML = `
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white">${prod.code}</span>
-            <span class="text-sm font-semibold text-stone-900 truncate">${prod.name}</span>
-          </div>
-          <div class="text-[11px] text-stone-500 truncate">${prod.hint || ""}</div>
-        `;
+        const topLine = document.createElement("div");
+        topLine.className = "flex items-center gap-1.5 flex-wrap";
+        const codeSpan = document.createElement("span");
+        codeSpan.className = "text-xs font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white";
+        codeSpan.textContent = prod.code;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "text-sm font-semibold text-stone-900 truncate";
+        nameSpan.textContent = prod.name;
+        const clauseBtn = document.createElement("button");
+        clauseBtn.type = "button";
+        clauseBtn.textContent = "條款";
+        clauseBtn.title = "查看系統給付明細與官方條款連結";
+        clauseBtn.className = "text-[11px] px-1.5 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium shrink-0 transition";
+        clauseBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openClauseModal(prod);
+        });
+        topLine.appendChild(codeSpan);
+        topLine.appendChild(nameSpan);
+        topLine.appendChild(clauseBtn);
+        const hintDiv = document.createElement("div");
+        hintDiv.className = "text-[11px] text-stone-500 truncate";
+        hintDiv.textContent = prod.hint || "";
+        titleWrap.appendChild(topLine);
+        titleWrap.appendChild(hintDiv);
         leftLabel.appendChild(cb);
         leftLabel.appendChild(titleWrap);
 
