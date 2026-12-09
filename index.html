@@ -799,6 +799,7 @@
             <div class="font-bold text-indigo-900">小意外（每 1 單位貢獻元數）</div>
             <div class="grid grid-cols-2 gap-2">
               <label>意外門診實支<input id="pm_accOut" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
+              <label>意外住院實支增額<input id="pm_accHospExtra" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
               <label>意外住院日額<input id="pm_accHosp" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
               <label>骨折(下限)<input id="pm_fracMin" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
               <label>骨折(上限)<input id="pm_fracMax" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
@@ -904,7 +905,7 @@
 
     const RULE_INPUT_KEYS = [
       "hosp", "misc", "surgOutMin", "surgOutMax", "surgInMin", "surgInMax",
-      "accOut", "accHosp", "fracMin", "fracMax",
+      "accOut", "accHospExtra", "accHosp", "fracMin", "fracMax",
       "ciMin", "ciMax", "cInitMin", "cInitMax", "cHosp", "cChemoMin", "cChemoMax", "cSurgMin", "cSurgMax",
       "death", "disMin", "disMax", "burnMin", "burnMax"
     ];
@@ -1320,17 +1321,32 @@
         breakdown.push({ group: "小疾病", item: "雜費", key: "misc", formula: miscItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ ") });
       }
 
-      // 5. 小意外 - 門診
+      // 5. 小意外 - 門診（含意外住院實支增額備註）
       const accOutItems = [];
+      const accHospExtraItems = [];
       if (tmr > 0) accOutItems.push({ v: tmr * 10000, label: `TMR 意外實支 ${tmr}萬` });
       activeCustom.forEach(({ cp, amt }) => {
         const v = (cp.rules.accOut || 0) * amt;
         if (v > 0) accOutItems.push({ v, label: `${cp.code} ${fmtNum(v)}` });
+        const ex = (cp.rules.accHospExtra || 0) * amt;
+        if (ex > 0) accHospExtraItems.push({ v: ex, label: `${cp.code} 住院+${fmtNum(ex)}` });
       });
       const accOutTotal = aggScalar(accOutItems);
-      res.accOut = accOutTotal > 0 ? fmtNum(accOutTotal) : "";
-      if (accOutTotal > 0) {
-        breakdown.push({ group: "小意外", item: "門診", key: "accOut", formula: accOutItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ ") });
+      const accHospExtraTotal = aggScalar(accHospExtraItems);
+      if (accOutTotal > 0 && accHospExtraTotal > 0) {
+        res.accOut = `${fmtNum(accOutTotal)}(住院+${fmtNum(accHospExtraTotal)})`;
+      } else if (accOutTotal > 0) {
+        res.accOut = fmtNum(accOutTotal);
+      } else if (accHospExtraTotal > 0) {
+        res.accOut = `住院+${fmtNum(accHospExtraTotal)}`;
+      } else {
+        res.accOut = "";
+      }
+      if (accOutTotal > 0 || accHospExtraTotal > 0) {
+        const parts = [];
+        if (accOutItems.length) parts.push(accOutItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ "));
+        if (accHospExtraItems.length) parts.push(accHospExtraItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ "));
+        breakdown.push({ group: "小意外", item: "門診", key: "accOut", formula: parts.join(" ＋ ") });
       }
 
       // 6. 小意外 - 骨折
@@ -1865,6 +1881,11 @@
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
       }
+      const aoEl = document.getElementById("svg_accOut");
+      if (aoEl) {
+        const aoLen = (values.accOut || "").length;
+        aoEl.setAttribute("font-size", aoLen > 10 ? "17" : aoLen > 6 ? "20" : "28");
+      }
       const cNewEl = document.getElementById("svg_cancerNew");
       if (cNewEl) {
         const cLen = (values.cancerNew || "").length;
@@ -2162,7 +2183,7 @@
         addTxt(values.misc, 3.12, 2.44, 1.70, 0.46, { size: 21 });
 
         addTxt("門診", 5.98, 0.90, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
-        addTxt(values.accOut, 7.02, 0.90, 1.90, 0.46, { size: 21 });
+        addTxt(values.accOut, 7.02, 0.90, 2.15, 0.46, { size: (values.accOut || "").length > 10 ? 14 : (values.accOut || "").length > 6 ? 16 : 21 });
         addTxt("骨折", 5.98, 1.64, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
         addTxt(values.fracture, 7.02, 1.64, 1.95, 0.46, { size: 20 });
         addTxt("住院", 5.98, 2.44, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
@@ -2451,7 +2472,8 @@
   - misc: 住院醫療雜費上限
   - surgOutMin / surgOutMax: 門診手術下限與上限
   - surgInMin / surgInMax: 住院手術下限與上限
-  - accOut: 意外門診實支
+  - accOut: 意外門診實支（一般基本限額）
+  - accHospExtra: 意外住院實支增額（僅產險如 P369「住院醫療增額給付」等意外住院時額外給付的實支限額，無則填 0）
   - accHosp: 意外住院日額
   - fracMin / fracMax: 意外骨折下限與上限
   - ciMin / ciMax: 重大傷病/重大疾病下限與上限
@@ -2462,6 +2484,11 @@
   - death: 一般身故／意外身故保險金
   - disMin / disMax: 失能保險金下限與上限（1~11級）
   - burnMin / burnMax: 重大燒燙傷下限與上限
+
+【重要排除規則（產險／壽險通用，嚴格遵守）】：
+- 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（唯一例外是「意外住院實支增額」如 P369，請單獨填入 accHospExtra，不要混入 accOut）（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
+- 「burn（重大燒燙傷）」只取一般重大燒燙傷比例，**排除**「顏面傷害／顏面傷殘／臉部整型」。
+- 產險特有非標準項目（如顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度。
 
 請嚴格只回傳一個 JSON 區塊（用 \`\`\`json ... \`\`\` 包起來），格式如下（若完全查無此商品，found 請填 false）：
 {
@@ -2478,7 +2505,7 @@
   "hint": "簡短給付摘要（AI 搜尋試算）",
   "rules": {
     "hosp": 0, "misc": 0, "surgOutMin": 0, "surgOutMax": 0, "surgInMin": 0, "surgInMax": 0,
-    "accOut": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
+    "accOut": 0, "accHospExtra": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
     "ciMin": 0, "ciMax": 0, "cInitMin": 0, "cInitMax": 0, "cHosp": 0, "cChemoMin": 0, "cChemoMax": 0, "cSurgMin": 0, "cSurgMax": 0,
     "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0
   }
@@ -2792,6 +2819,11 @@
       for (const f of OVERRIDE_FIELDS) {
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
+      }
+      const aoEl = document.getElementById("svg_accOut");
+      if (aoEl) {
+        const aoLen = (values.accOut || "").length;
+        aoEl.setAttribute("font-size", aoLen > 10 ? "17" : aoLen > 6 ? "20" : "28");
       }
       const cNewEl = document.getElementById("svg_cancerNew");
       if (cNewEl) {
@@ -3281,7 +3313,7 @@
         addTxt(values.misc, 3.12, 2.44, 1.70, 0.46, { size: 21 });
 
         addTxt("門診", 5.98, 0.90, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
-        addTxt(values.accOut, 7.02, 0.90, 1.90, 0.46, { size: 21 });
+        addTxt(values.accOut, 7.02, 0.90, 2.15, 0.46, { size: (values.accOut || "").length > 10 ? 14 : (values.accOut || "").length > 6 ? 16 : 21 });
         addTxt("骨折", 5.98, 1.64, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
         addTxt(values.fracture, 7.02, 1.64, 1.95, 0.46, { size: 20 });
         addTxt("住院", 5.98, 2.44, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
@@ -3961,7 +3993,8 @@
        - misc: 住院醫療雜費上限
        - surgOutMin / surgOutMax: 門診手術下限與上限
        - surgInMin / surgInMax: 住院手術下限與上限
-       - accOut: 意外門診實支
+       - accOut: 意外門診實支（一般基本限額）
+       - accHospExtra: 意外住院實支增額（僅產險如 P369「住院醫療增額給付」等意外住院時額外給付的實支限額，無則填 0）
        - accHosp: 意外住院日額
        - fracMin / fracMax: 意外骨折下限與上限
        - ciMin / ciMax: 重大傷病/重大疾病下限與上限
@@ -3972,6 +4005,11 @@
        - death: 一般身故／意外身故保險金
        - disMin / disMax: 失能保險金下限與上限（1~11級）
        - burnMin / burnMax: 重大燒燙傷下限與上限
+
+【重要排除規則（產險／壽險通用，嚴格遵守）】：
+- 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
+- 「burn（重大燒燙傷）」只取一般重大燒燙傷比例，**排除**「顏面傷害／顏面傷殘／臉部整型」。
+- 產險特有非標準項目（如顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度。
 
 已建檔商品清單：
 ${JSON.stringify(knownList)}
@@ -3999,7 +4037,7 @@ ${JSON.stringify(knownList)}
       "reviewReason": "",
       "rules": {
         "hosp": 0, "misc": 0, "surgOutMin": 0, "surgOutMax": 0, "surgInMin": 0, "surgInMax": 0,
-        "accOut": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
+        "accOut": 0, "accHospExtra": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
         "ciMin": 0, "ciMax": 0, "cInitMin": 0, "cInitMax": 0, "cHosp": 0, "cChemoMin": 0, "cChemoMax": 0, "cSurgMin": 0, "cSurgMax": 0,
         "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0
       }
