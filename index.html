@@ -3101,7 +3101,14 @@
       list.forEach((item, idx) => {
         const row = document.createElement("div");
         row.className = "flex items-center justify-between gap-2 rounded-lg bg-indigo-50/70 border border-indigo-100 px-2.5 py-1 text-xs";
-        row.innerHTML = `<span class="text-stone-700 truncate"><strong class="text-indigo-900">[${item.quad}]</strong> ${escapeHtml(item.label)}：${escapeHtml(item.val)}</span>`;
+        const span = document.createElement("span");
+        span.className = "text-stone-700 truncate";
+        const st = document.createElement("strong");
+        st.className = "text-indigo-900";
+        st.textContent = `[${item.quad}] `;
+        span.appendChild(st);
+        span.appendChild(document.createTextNode(`${item.label}：${item.val}`));
+        row.appendChild(span);
         const del = document.createElement("button");
         del.type = "button";
         del.className = "text-stone-400 hover:text-rose-600 font-bold px-1";
