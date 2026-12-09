@@ -279,27 +279,11 @@
         </button>
         <div id="partnerRulesPanel" class="hidden mt-3 pt-3 border-t border-stone-100 space-y-2.5 text-sm">
           <p class="text-xs text-stone-500">可依個人解說習慣暫時調整本次加總邏輯；<strong>關閉或重整頁面後會自動恢復公版預設</strong>，不影響團隊公版。</p>
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="pOptSumSurgery" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-500" />
-            <span class="text-stone-700 leading-snug">
-              <strong class="font-semibold text-stone-900">手術上限加總（定額＋實支）</strong>
-              <span class="block text-xs text-stone-500">取消勾選時改採區間極值（僅取單項最低與最高額度）</span>
-            </span>
-          </label>
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="pOptAdhCare" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-500" />
-            <span class="text-stone-700 leading-snug">
-              <strong class="font-semibold text-stone-900">骨折計入 ADH 骨折關懷金（保額×2%）</strong>
-              <span class="block text-xs text-stone-500">50 萬保額含 1 萬關懷金；取消後僅計骨折比例金額</span>
-            </span>
-          </label>
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="pOptLifeDeath" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-500" />
-            <span class="text-stone-700 leading-snug">
-              <strong class="font-semibold text-stone-900">意外身故併計壽險身故加總</strong>
-              <span class="block text-xs text-stone-500">15 歲以上成人身故合計＝意外險＋所有壽險；取消後僅計意外險身故</span>
-            </span>
-          </label>
+          <div class="hidden">
+            <input id="pOptSumSurgery" type="checkbox" checked />
+            <input id="pOptAdhCare" type="checkbox" checked />
+            <input id="pOptLifeDeath" type="checkbox" checked />
+          </div>
           <div class="pt-1.5">
             <label for="pOptGlobalMode" class="block text-xs font-bold text-stone-900 mb-1">
               全圖加總邏輯模式（連動所有項目）
