@@ -588,7 +588,7 @@
             <text x="602" y="472" fill="#2B1699" font-size="29" font-weight="700" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">失能</text>
             <text id="svg_disability" x="706" y="472" fill="#52483E" font-size="27" font-weight="500" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">12.5~250萬</text>
 
-            <text x="688" y="534" text-anchor="end" fill="#2B1699" font-size="27" font-weight="700" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">重大燒燙</text>
+            <text x="688" y="534" text-anchor="end" fill="#2B1699" font-size="27" font-weight="700" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">燒燙傷</text>
             <text id="svg_burn" x="706" y="534" fill="#52483E" font-size="27" font-weight="500" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">20~92.5萬</text>
           </svg>
           <!-- View 2: 醫療前中後 (4:3 Editorial Card Design) -->
@@ -893,7 +893,7 @@
       { key: "cancerNew", label: "大疾病｜癌症新式" },
       { key: "death", label: "大意外｜身故" },
       { key: "disability", label: "大意外｜失能" },
-      { key: "burn", label: "大意外｜重大燒燙" },
+      { key: "burn", label: "大意外｜燒燙傷" },
       { key: "lifeAmt", label: "中間｜壽險額度" }
     ];
 
@@ -1543,7 +1543,7 @@
         }
       }
       res.burn = burnMax > 0 ? fmtRange(burnMin, burnMax) : "";
-      if (res.burn) breakdown.push({ group: "大意外", item: "重大燒燙", key: "burn", formula: burnItems.map(i => i.label).join(isMaxOnly ? " / 取極值 " : " ＋ ") });
+      if (res.burn) breakdown.push({ group: "大意外", item: "燒燙傷", key: "burn", formula: burnItems.map(i => i.label).join(isMaxOnly ? " / 取極值 " : " ＋ ") });
 
       // Apply Partner Session-Only Extra Rules (+ / - adjustments)
       const SINGLE_NUM_KEYS = new Set(["hosp", "misc", "accOut", "accHosp", "cancerHosp", "death"]);
@@ -2201,7 +2201,7 @@
         addTxt(values.death, 7.02, 3.80, 1.90, 0.46, { size: 21 });
         addTxt("失能", 5.98, 4.42, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
         addTxt(values.disability, 7.02, 4.42, 1.95, 0.46, { size: 20 });
-        addTxt("重大燒燙", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
+        addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
@@ -2488,7 +2488,7 @@
 【重要排除規則（產險／壽險通用，嚴格遵守）】：
 - 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（唯一例外是「意外住院實支增額」如 P369，請單獨填入 accHospExtra，不要混入 accOut）（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
 - 「burn（重大燒燙傷）」只取一般重大燒燙傷比例，**排除**「顏面傷害／顏面傷殘／臉部整型」。
-- 產險特有非標準項目（如顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度。
+- 產險特有非標準項目（如傷害門診手術定額給付／P038、顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度（切勿將傷害門診手術定額計入 surgOut 或 accOut）。
 
 請嚴格只回傳一個 JSON 區塊（用 \`\`\`json ... \`\`\` 包起來），格式如下（若完全查無此商品，found 請填 false）：
 {
@@ -3053,7 +3053,7 @@
       const col1 = [];
       if (values.ci) col1.push({ label: "重大傷病", val: values.ci });
       if (values.cancerInit) col1.push({ label: "癌症一次金", val: values.cancerInit });
-      if (values.burn) col1.push({ label: "重大燒燙傷", val: values.burn });
+      if (values.burn) col1.push({ label: "燒燙傷", val: values.burn });
 
       const col2Groups = [];
       const medItems = [];
@@ -3331,7 +3331,7 @@
         addTxt(values.death, 7.02, 3.80, 1.90, 0.46, { size: 21 });
         addTxt("失能", 5.98, 4.42, 0.92, 0.46, { size: 22, bold: true, color: "2B1699" });
         addTxt(values.disability, 7.02, 4.42, 1.95, 0.46, { size: 20 });
-        addTxt("重大燒燙", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
+        addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
@@ -3610,7 +3610,7 @@
 - cancerNew: 大疾病｜癌症新式
 - death: 大意外｜身故
 - disability: 大意外｜失能
-- burn: 大意外｜重大燒燙
+- burn: 大意外｜燒燙傷
 - lifeAmt: 中間｜壽險額度
 
 請嚴格只回傳一個 JSON 區塊（用 \`\`\`json ... \`\`\` 包起來），只列出「需要改變數值」的欄位：
@@ -4009,7 +4009,7 @@
 【重要排除規則（產險／壽險通用，嚴格遵守）】：
 - 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
 - 「burn（重大燒燙傷）」只取一般重大燒燙傷比例，**排除**「顏面傷害／顏面傷殘／臉部整型」。
-- 產險特有非標準項目（如顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度。
+- 產險特有非標準項目（如傷害門診手術定額給付／P038、顏面傷害、食物中毒、個人責任、慰問金、救護車、居家竊盜、特定活動加倍等）**一律不計入**圖表各項額度（切勿將傷害門診手術定額計入 surgOut 或 accOut）。
 
 已建檔商品清單：
 ${JSON.stringify(knownList)}
