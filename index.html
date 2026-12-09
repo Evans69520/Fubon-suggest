@@ -841,8 +841,16 @@
               <label class="col-span-2">身故(元)<input id="pm_death" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
               <label>失能(下限)<input id="pm_disMin" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
               <label>失能(上限)<input id="pm_disMax" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
-              <label>重大燒燙(下限)<input id="pm_burnMin" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
-              <label>重大燒燙(上限)<input id="pm_burnMax" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
+              <label>燒燙傷(下限)<input id="pm_burnMin" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
+              <label>燒燙傷(上限)<input id="pm_burnMax" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl border border-stone-200 space-y-2 sm:col-span-2">
+            <div class="font-bold text-indigo-900">長期照護或全失能（疾病＋意外皆啟動，自動顯示於中軸下方）</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label>長照/全失能一次金(元)<input id="pm_ltcLump" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
+              <label>長照/全失能月扶助(元/月)<input id="pm_ltcMonthly" type="number" step="any" value="0" class="mt-0.5 w-full rounded border border-stone-300 px-2 py-1" /></label>
             </div>
           </div>
         </div>
@@ -935,7 +943,8 @@
       { key: "death", label: "大意外｜身故" },
       { key: "disability", label: "大意外｜失能" },
       { key: "burn", label: "大意外｜燒燙傷" },
-      { key: "lifeAmt", label: "壽險額度" }
+      { key: "lifeAmt", label: "壽險額度" },
+      { key: "ltc", label: "長照或失能（疾病＋意外）" }
     ];
 
     const HSV_PLANS = {
@@ -948,7 +957,7 @@
       "hosp", "misc", "surgOutMin", "surgOutMax", "surgInMin", "surgInMax",
       "accOut", "accHospExtra", "accHosp", "fracMin", "fracMax",
       "ciMin", "ciMax", "cInitMin", "cInitMax", "cHosp", "cChemoMin", "cChemoMax", "cSurgMin", "cSurgMax",
-      "death", "disMin", "disMax", "burnMin", "burnMax"
+      "death", "disMin", "disMax", "burnMin", "burnMax", "ltcLump", "ltcMonthly"
     ];
 
     // =========================================================================
@@ -1586,6 +1595,28 @@
       res.burn = burnMax > 0 ? fmtRange(burnMin, burnMax) : "";
       if (res.burn) breakdown.push({ group: "大意外", item: "燒燙傷", key: "burn", formula: burnItems.map(i => i.label).join(isMaxOnly ? " / 取極值 " : " ＋ ") });
 
+      // 13. 中軸 - 長期照護或全失能（不分疾病或意外）
+      const ltcLumpItems = [];
+      const ltcMonthItems = [];
+      activeCustom.forEach(({ cp, amt }) => {
+        const lump = (cp.rules.ltcLump || 0) * amt;
+        if (lump > 0) ltcLumpItems.push({ v: lump, label: `${cp.code} 一次金 ${fmtNum(lump)}` });
+        const mon = (cp.rules.ltcMonthly || 0) * amt;
+        if (mon > 0) ltcMonthItems.push({ v: mon, label: `${cp.code} 月扶助 ${fmtNum(mon)}` });
+      });
+      const ltcLumpTotal = aggScalar(ltcLumpItems);
+      const ltcMonthTotal = aggScalar(ltcMonthItems);
+      const ltcDispParts = [];
+      if (ltcLumpTotal > 0) ltcDispParts.push(`一次金${fmtNum(ltcLumpTotal)}`);
+      if (ltcMonthTotal > 0) ltcDispParts.push(`月扶助${fmtNum(ltcMonthTotal)}`);
+      res.ltc = ltcDispParts.join(" ／ ");
+      if (res.ltc) {
+        const ltcFormulas = [];
+        if (ltcLumpItems.length) ltcFormulas.push(ltcLumpItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ "));
+        if (ltcMonthItems.length) ltcFormulas.push(ltcMonthItems.map(i => i.label).join(isMaxOnly ? " / 取最高 " : " ＋ "));
+        breakdown.push({ group: "長照或失能", item: "疾病＋意外", key: "ltc", formula: ltcFormulas.join(" ＋ ") });
+      }
+
       // Apply Partner Session-Only Extra Rules (+ / - adjustments)
       const SINGLE_NUM_KEYS = new Set(["hosp", "misc", "accOut", "accHosp", "cancerHosp", "death"]);
       const RANGE_KEYS = new Set(["surgOut", "surgIn", "fracture", "ci", "cancerInit", "cancerSurg", "cancerChemo", "disability", "burn"]);
@@ -1941,7 +1972,7 @@
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
       }
-      renderCustomExtrasSvg();
+      renderCustomExtrasSvg(values);
       const aoEl = document.getElementById("svg_accOut");
       if (aoEl) {
         const aoLen = (values.accOut || "").length;
@@ -2284,9 +2315,12 @@
           const txt = `${ex.label} ${ex.val}`.trim();
           addTxt(txt, 4.10, 3.84 + idx * 0.24, 1.80, 0.28, { size: txt.length > 9 ? 10 : 12, bold: true, color: "2B1699", align: "center" });
         });
-        if (pptxLtcEx.length > 0) {
-          const joined = pptxLtcEx.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
-          addTxt(joined, 2.80, 5.96, 4.40, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
+        const pptxLtcTexts = [];
+        if (values.ltc) pptxLtcTexts.push(values.ltc);
+        pptxLtcEx.forEach(i => pptxLtcTexts.push(`${i.label} ${i.val}`.trim()));
+        if (pptxLtcTexts.length > 0) {
+          const joined = pptxLtcTexts.join(" ／ ");
+          addTxt(joined, 2.50, 5.96, 5.00, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
         }
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
@@ -2567,8 +2601,10 @@
   - cSurgMin / cSurgMax: 癌症手術下限與上限
   - cChemoMin / cChemoMax: 癌症化療與放療日額的下限與上限（若化療與放療金額相同填同值；若不同如化療800、放療1000則填 min=800, max=1000）
   - death: 一般身故／意外身故保險金
-  - disMin / disMax: 失能保險金下限與上限（1~11級）
+  - disMin / disMax: 僅限「意外失能」保險金下限與上限（1~11級，只有意外才會啟動者）
   - burnMin / burnMax: 重大燒燙傷下限與上限
+  - ltcLump: 長期照護險或「疾病＋意外皆啟動」之全失能險一次金（無則填 0）
+  - ltcMonthly: 長期照護險或「疾病＋意外皆啟動」之全失能險每月扶助金（若條款為年給付請除以12換算月額，無則填 0；切勿把長照或全失能混入 disMin/disMax）
 
 【重要排除規則（產險／壽險通用，嚴格遵守）】：
 - 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（唯一例外是「意外住院實支增額」如 P369，請單獨填入 accHospExtra，不要混入 accOut）（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
@@ -2592,7 +2628,7 @@
     "hosp": 0, "misc": 0, "surgOutMin": 0, "surgOutMax": 0, "surgInMin": 0, "surgInMax": 0,
     "accOut": 0, "accHospExtra": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
     "ciMin": 0, "ciMax": 0, "cInitMin": 0, "cInitMax": 0, "cHosp": 0, "cChemoMin": 0, "cChemoMax": 0, "cSurgMin": 0, "cSurgMax": 0,
-    "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0
+    "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0, "ltcLump": 0, "ltcMonthly": 0
   }
 }`;
 
@@ -2988,7 +3024,7 @@
         const el = document.getElementById(`svg_${f.key}`);
         if (el) el.textContent = values[f.key] || "";
       }
-      renderCustomExtrasSvg();
+      renderCustomExtrasSvg(values);
       const aoEl = document.getElementById("svg_accOut");
       if (aoEl) {
         const aoLen = (values.accOut || "").length;
@@ -3263,7 +3299,7 @@
       });
     }
 
-    function renderCustomExtrasSvg() {
+    function renderCustomExtrasSvg(values = {}) {
       const g = document.getElementById("svg_customExtras");
       if (!g) return;
       g.innerHTML = "";
@@ -3319,13 +3355,16 @@
         g.appendChild(t);
       });
 
-      // 長照或失能 (centered cleanly between 長期照護或失能 and 配偶/子女)
+      // 長照或失能 (auto-computed values.ltc + manual 長照失能 extras)
       const ltcTitleEl = document.getElementById("svg_ltcTitle");
       const spouseTitleEl = document.getElementById("svg_spouseTitle");
-      if (ltcList.length > 0) {
+      const ltcTexts = [];
+      if (values && values.ltc) ltcTexts.push(values.ltc);
+      ltcList.forEach(i => ltcTexts.push(`${i.label} ${i.val}`.trim()));
+      if (ltcTexts.length > 0) {
         if (ltcTitleEl) ltcTitleEl.setAttribute("y", "588");
         if (spouseTitleEl) spouseTitleEl.setAttribute("y", "660");
-        const joined = ltcList.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
+        const joined = ltcTexts.join(" ／ ");
         const t = document.createElementNS(ns, "text");
         t.setAttribute("x", "500");
         t.setAttribute("y", "620");
@@ -3442,6 +3481,8 @@
         addScalar("一般身故／意外身故", r.death);
         addRng("失能（1~11級）", r.disMin, r.disMax);
         addRng("燒燙傷", r.burnMin, r.burnMax);
+        addScalar("長照／全失能一次金（疾病＋意外）", r.ltcLump);
+        addScalar("長照／全失能月扶助（疾病＋意外）", r.ltcMonthly, "/月");
       }
       if (rows.length === 0) {
         rulesBox.innerHTML = `<div class="px-3 py-3 text-stone-400 text-center">此商品目前無設定金額或尚未建置給付規則</div>`;
@@ -3530,7 +3571,8 @@
       if (canItems.length) col2Groups.push({ title: "癌症治療", color: "#BE123C", items: canItems });
 
       const col3 = [];
-      if (values.disability) col3.push({ label: "失能一次金", val: values.disability });
+      if (values.ltc) col3.push({ label: "長照/全失能", val: values.ltc });
+      if (values.disability) col3.push({ label: "意外失能", val: values.disability });
       col3.push({ label: "豁免保費", val: (values.waiverText || "豁免：無").replace(/^豁免：/, "") });
 
       const col4 = [];
@@ -3819,9 +3861,12 @@
           const txt = `${ex.label} ${ex.val}`.trim();
           addTxt(txt, 4.10, 3.84 + idx * 0.24, 1.80, 0.28, { size: txt.length > 9 ? 10 : 12, bold: true, color: "2B1699", align: "center" });
         });
-        if (pptxLtcEx.length > 0) {
-          const joined = pptxLtcEx.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
-          addTxt(joined, 2.80, 5.96, 4.40, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
+        const pptxLtcTexts = [];
+        if (values.ltc) pptxLtcTexts.push(values.ltc);
+        pptxLtcEx.forEach(i => pptxLtcTexts.push(`${i.label} ${i.val}`.trim()));
+        if (pptxLtcTexts.length > 0) {
+          const joined = pptxLtcTexts.join(" ／ ");
+          addTxt(joined, 2.50, 5.96, 5.00, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
         }
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
@@ -4520,8 +4565,10 @@
        - cSurgMin / cSurgMax: 癌症手術下限與上限
        - cChemoMin / cChemoMax: 癌症化療與放療日額的下限與上限（若化療與放療金額相同填同值；若不同如化療800、放療1000則填 min=800, max=1000）
        - death: 一般身故／意外身故保險金
-       - disMin / disMax: 失能保險金下限與上限（1~11級）
+       - disMin / disMax: 僅限「意外失能」保險金下限與上限（1~11級，只有意外才會啟動者）
        - burnMin / burnMax: 重大燒燙傷下限與上限
+       - ltcLump: 長期照護險或「疾病＋意外皆啟動」之全失能險一次金（無則填 0）
+       - ltcMonthly: 長期照護險或「疾病＋意外皆啟動」之全失能險每月扶助金（若條款為年給付請除以12換算月額，無則填 0；切勿把長照或全失能混入 disMin/disMax）
 
 【重要排除規則（產險／壽險通用，嚴格遵守）】：
 - 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
@@ -4556,7 +4603,7 @@ ${JSON.stringify(knownList)}
         "hosp": 0, "misc": 0, "surgOutMin": 0, "surgOutMax": 0, "surgInMin": 0, "surgInMax": 0,
         "accOut": 0, "accHospExtra": 0, "accHosp": 0, "fracMin": 0, "fracMax": 0,
         "ciMin": 0, "ciMax": 0, "cInitMin": 0, "cInitMax": 0, "cHosp": 0, "cChemoMin": 0, "cChemoMax": 0, "cSurgMin": 0, "cSurgMax": 0,
-        "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0
+        "death": 0, "disMin": 0, "disMax": 0, "burnMin": 0, "burnMax": 0, "ltcLump": 0, "ltcMonthly": 0
       }
     }
   ]
