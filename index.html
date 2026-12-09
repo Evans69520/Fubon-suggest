@@ -2653,6 +2653,45 @@
       }
     }
 
+    function removeUploadedFile(idx) {
+      const removed = uploadedFileHistory.splice(idx, 1)[0];
+      if (!removed) return;
+      const contribs = Array.isArray(removed.contributions) ? removed.contributions : [];
+      contribs.forEach(c => {
+        const code = c.code;
+        if (!state.riders[code]) return;
+        const stillUsed = uploadedFileHistory.some(f =>
+          Array.isArray(f.contributions) && f.contributions.some(x => x.code === code)
+        );
+        if (c.isHsv) {
+          if (!stillUsed) {
+            state.riders[code].enabled = false;
+            listedProductCodes.delete(code);
+          }
+        } else {
+          const cur = Number(state.riders[code].amount) || 0;
+          const next = Math.round((cur - (Number(c.amount) || 0)) * 1000) / 1000;
+          if (next <= 0) {
+            state.riders[code].enabled = false;
+            state.riders[code].amount = 0;
+            listedProductCodes.delete(code);
+            if (c.isUnlisted && !stillUsed) {
+              const sIdx = sessionAiProducts.findIndex(p => p.code === code);
+              if (sIdx >= 0) sessionAiProducts.splice(sIdx, 1);
+            }
+          } else {
+            state.riders[code].amount = next;
+          }
+        }
+      });
+      const clearAiBtn = document.getElementById("btnClearSessionAi");
+      if (clearAiBtn && sessionAiProducts.length === 0) clearAiBtn.classList.add("hidden");
+      renderUploadedFiles();
+      buildRiderControls();
+      renderAll();
+      showToast(contribs.length > 0 ? `已移除「${removed.name}」並扣除其帶入商品` : `已移除「${removed.name}」`);
+    }
+
     function renderUploadedFiles() {
       const box = document.getElementById("uploadedFilesBox");
       const title = document.getElementById("uploadedFilesTitle");
@@ -2673,13 +2712,38 @@
           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
           : (item.loading ? "bg-sky-50 text-sky-700 border border-sky-200" : "bg-red-50 text-red-700 border border-red-200");
         const icon = item.name.toLowerCase().endsWith(".pdf") ? "📄" : "🖼️";
-        row.innerHTML = `
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="shrink-0">${icon}</span>
-            <span class="truncate font-medium text-stone-800" title="${item.name}">${idx + 1}. ${item.name}</span>
-          </div>
-          <span class="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${badgeCls}">${item.badge}</span>
-        `;
+
+        const left = document.createElement("div");
+        left.className = "flex items-center gap-1.5 min-w-0";
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "shrink-0";
+        iconSpan.textContent = icon;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "truncate font-medium text-stone-800";
+        nameSpan.title = item.name;
+        nameSpan.textContent = `${idx + 1}. ${item.name}`;
+        left.appendChild(iconSpan);
+        left.appendChild(nameSpan);
+
+        const right = document.createElement("div");
+        right.className = "flex items-center gap-1.5 shrink-0";
+        const badge = document.createElement("span");
+        badge.className = `text-[10px] font-semibold px-1.5 py-0.5 rounded-md ${badgeCls}`;
+        badge.textContent = item.badge;
+        right.appendChild(badge);
+
+        if (!item.loading) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.title = "刪除此檔案並移除其帶入商品";
+          delBtn.textContent = "×";
+          delBtn.className = "w-5 h-5 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-sm font-bold transition";
+          delBtn.addEventListener("click", () => removeUploadedFile(idx));
+          right.appendChild(delBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
         list.appendChild(row);
       });
     }
@@ -4369,6 +4433,7 @@
         statusText.textContent = `正在讀取「${file.name}」${progressTag}並上網比對各家現售／停售條款，請稍候...`;
 
         let fileItemCount = 0;
+        const fileContributions = [];
         try {
           const { mimeType, data: base64Data } = await fileToPayload(file);
           const prompt = `你是台灣全險種保單健診與條款分析專家（精通富邦、國泰、南山、新光、台灣人壽、凱基/中壽、全球、遠雄、三商美邦、宏泰、元大、安聯等各家現售與早期停售老保單）。
@@ -4473,6 +4538,7 @@ ${JSON.stringify(knownList)}
               }
               totalMatched++;
               fileItemCount++;
+              fileContributions.push({ code, amount: addAmt, isUnlisted: false, isHsv: code === "HSV" });
               listedProductCodes.add(code);
             }
           });
@@ -4524,9 +4590,10 @@ ${JSON.stringify(knownList)}
             }
             totalUnlisted++;
             fileItemCount++;
+            fileContributions.push({ code, amount: Number(u.amount) || 1, isUnlisted: true, isHsv: false });
             listedProductCodes.add(code);
           });
-          uploadedFileHistory[batchStartIdx + i] = { name: file.name, ok: true, loading: false, badge: `已帶入 ${fileItemCount} 項` };
+          uploadedFileHistory[batchStartIdx + i] = { name: file.name, ok: true, loading: false, badge: `已帶入 ${fileItemCount} 項`, contributions: fileContributions };
           renderUploadedFiles();
         } catch (err) {
           uploadedFileHistory[batchStartIdx + i] = { name: file.name, ok: false, loading: false, badge: "辨識失敗" };
