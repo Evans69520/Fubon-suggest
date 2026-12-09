@@ -793,10 +793,17 @@
               class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">簡短說明（顯示於清單下方）</label>
-          <input id="pmHint" type="text" placeholder="例：住院3000、雜費20萬"
-            class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">簡短說明（顯示於清單下方）</label>
+            <input id="pmHint" type="text" placeholder="例：住院3000、雜費20萬"
+              class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">官方條款網址（選填，PDF 或網頁）</label>
+            <input id="pmClauseUrl" type="url" placeholder="https://..."
+              class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+          </div>
         </div>
 
         <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-xs text-amber-900">
@@ -868,6 +875,33 @@
             class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-700 text-white hover:bg-indigo-800">
             儲存商品規則
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Clause & Rule Verification Modal -->
+  <div id="clauseModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between gap-2 bg-stone-50">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="cmCode" class="text-xs font-bold px-2 py-0.5 rounded bg-stone-800 text-white"></span>
+            <h3 id="cmName" class="text-base font-bold text-stone-900 truncate"></h3>
+          </div>
+          <p id="cmSub" class="text-xs text-stone-500 mt-0.5"></p>
+        </div>
+        <button id="btnCloseClauseModal" type="button" class="text-stone-400 hover:text-stone-700 text-xl font-bold px-1.5">×</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+        <div id="cmReviewBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900"></div>
+        <div>
+          <div class="text-xs font-bold text-indigo-900 mb-2">系統目前採計之給付明細（供覆核用）</div>
+          <div id="cmRulesList" class="rounded-xl border border-stone-200 divide-y divide-stone-100 bg-stone-50/40 text-xs"></div>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-indigo-900 mb-2">外連查詢正式條款（開新分頁）</div>
+          <div id="cmLinksBox" class="flex flex-col gap-2"></div>
         </div>
       </div>
     </div>
@@ -1749,13 +1783,32 @@
 
         const titleWrap = document.createElement("div");
         titleWrap.className = "min-w-0";
-        titleWrap.innerHTML = `
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white">${prod.code}</span>
-            <span class="text-sm font-semibold text-stone-900 truncate">${prod.name}</span>
-          </div>
-          <div class="text-[11px] text-stone-500 truncate">${prod.hint || ""}</div>
-        `;
+        const topLine = document.createElement("div");
+        topLine.className = "flex items-center gap-1.5 flex-wrap";
+        const codeSpan = document.createElement("span");
+        codeSpan.className = "text-xs font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white";
+        codeSpan.textContent = prod.code;
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "text-sm font-semibold text-stone-900 truncate";
+        nameSpan.textContent = prod.name;
+        const clauseBtn = document.createElement("button");
+        clauseBtn.type = "button";
+        clauseBtn.textContent = "條款";
+        clauseBtn.title = "查看系統給付明細與官方條款連結";
+        clauseBtn.className = "text-[11px] px-1.5 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium shrink-0 transition";
+        clauseBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openClauseModal(prod);
+        });
+        topLine.appendChild(codeSpan);
+        topLine.appendChild(nameSpan);
+        topLine.appendChild(clauseBtn);
+        const hintDiv = document.createElement("div");
+        hintDiv.className = "text-[11px] text-stone-500 truncate";
+        hintDiv.textContent = prod.hint || "";
+        titleWrap.appendChild(topLine);
+        titleWrap.appendChild(hintDiv);
         leftLabel.appendChild(cb);
         leftLabel.appendChild(titleWrap);
 
@@ -1959,6 +2012,8 @@
       document.getElementById("pmStep").value = existing && existing.step !== undefined ? existing.step : 1;
       document.getElementById("pmDefaultAmt").value = existing ? (existing.defaultAmt || 1) : 1;
       document.getElementById("pmHint").value = existing ? (existing.hint || "") : "";
+      const cUrlEl = document.getElementById("pmClauseUrl");
+      if (cUrlEl) cUrlEl.value = existing ? (existing.clauseUrl || "") : "";
 
       RULE_INPUT_KEYS.forEach(k => {
         let val = existing && existing.rules ? (existing.rules[k] || 0) : 0;
@@ -2005,6 +2060,7 @@
         max: pMax,
         defaultAmt: Math.min(pMax, Math.max(pMin, Number(document.getElementById("pmDefaultAmt").value) || pMin || 1)),
         hint: document.getElementById("pmHint").value.trim() || "管理員自訂商品規則",
+        clauseUrl: (document.getElementById("pmClauseUrl")?.value || "").trim(),
         isCustom: true,
         status: "approved",
         rules
@@ -2909,6 +2965,8 @@
       document.getElementById("pmStep").value = existing && existing.step !== undefined ? existing.step : 1;
       document.getElementById("pmDefaultAmt").value = existing ? (existing.defaultAmt || 1) : 1;
       document.getElementById("pmHint").value = existing ? (existing.hint || "") : "";
+      const cUrlEl = document.getElementById("pmClauseUrl");
+      if (cUrlEl) cUrlEl.value = existing ? (existing.clauseUrl || "") : "";
 
       RULE_INPUT_KEYS.forEach(k => {
         let val = existing && existing.rules ? (existing.rules[k] || 0) : 0;
@@ -2955,6 +3013,7 @@
         max: pMax,
         defaultAmt: Math.min(pMax, Math.max(pMin, Number(document.getElementById("pmDefaultAmt").value) || pMin || 1)),
         hint: document.getElementById("pmHint").value.trim() || "管理員自訂商品規則",
+        clauseUrl: (document.getElementById("pmClauseUrl")?.value || "").trim(),
         isCustom: true,
         status: "approved",
         rules
@@ -3158,6 +3217,159 @@
         tVal.textContent = item.val;
         g.appendChild(tVal);
       });
+    }
+
+
+    const BUILTIN_CLAUSE_SUMMARY = {
+      XWS5: (amt) => [
+        ["一般壽險／身故", `${amt}萬（受「壽險併入大意外身故」設定控制）`]
+      ],
+      HKR5: (amt) => [
+        ["疾病住院日額", `${fmtNum(amt * 2)}/日（30日內住院+看護+出院＝2倍）`]
+      ],
+      HSV: (plan) => {
+        const h = HSV_PLANS[plan] || HSV_PLANS[3];
+        return [
+          ["住院病房費限額", `${fmtNum(h.room)}/日`],
+          ["住院醫療雜費限額", fmtNum(h.misc)],
+          ["門診手術限額", fmtNum(h.surgOut)],
+          ["住院手術限額", `${fmtRange(h.surgInMin, h.surgInMax)}`]
+        ];
+      },
+      SJR1: (amt) => [
+        ["門診手術定額", `${fmtRange(amt * 1, amt * 90)}（1~90倍）`],
+        ["住院手術定額", `${fmtRange(amt * 1, amt * 90)}（1~90倍）`]
+      ],
+      CWR3: (amt) => [
+        ["癌症初次罹患", `${fmtRange(amt * 10000, amt * 100000)}（原位癌~重度）`],
+        ["癌症住院（含出院療養）", `${fmtNum(amt * 1800)}/日`],
+        ["癌症手術", `${fmtRange(amt * 4500, amt * 45000)}`],
+        ["癌症化療／放療", `${fmtNum(amt * 1000)}/次`]
+      ],
+      PCC5: (amt) => [
+        ["癌症初次罹患", `${fmtRange(amt * 7500, amt * 50000)}（初期~重度）`],
+        ["癌症住院（含出院療養）", `${fmtNum(amt * 1800)}/日`],
+        ["癌症手術", `${fmtRange(amt * 4500, amt * 30000)}`],
+        ["癌症化療／放療", `${fmtNum(amt * 1200)}/次`]
+      ],
+      SDL: (amt) => [
+        ["重大傷病一次金", `${fmtRange(amt * 1000, amt * 10000)}（第1年10%~第2年起100%）`]
+      ],
+      ADG: (amt) => [
+        ["一般意外身故", `${amt}萬`],
+        ["意外失能（1~11級）", `${fmtRange(amt * 500, amt * 10000)}（5%~100%）`],
+        ["燒燙傷", `${fmtRange(amt * 1000, amt * 4000)}（10%~40%）`]
+      ],
+      ADH: (amt) => [
+        ["意外骨折", `${fmtRange(amt * 75, amt * 8000)}（0.75%~80%，可勾選加計關懷金2%）`],
+        ["燒燙傷", `${fmtNum(amt * 2500)}（25%）`],
+        ["一般意外身故／失能", `${amt}萬 / ${fmtRange(amt * 500, amt * 10000)}`]
+      ],
+      ADM: (amt) => [
+        ["意外住院日額", `${fmtNum(amt)}/日`],
+        ["意外骨折未住院", `${fmtRange(amt * 1.75, amt * 30)}`]
+      ],
+      TMR: (amt) => [
+        ["意外門診／住院實支限額", `${amt}萬`]
+      ]
+    };
+
+    function openClauseModal(prod) {
+      const modal = document.getElementById("clauseModal");
+      if (!modal) return;
+      const st = state.riders[prod.code] || { amount: prod.defaultAmt || 1 };
+      const amt = Number(st.amount) || 0;
+      document.getElementById("cmCode").textContent = prod.code;
+      document.getElementById("cmName").textContent = prod.name;
+      const unitTxt = prod.type === "select" ? `計畫 ${amt}` : `${amt} ${prod.unit || ""}`;
+      document.getElementById("cmSub").textContent = `分類：${prod.category || "一般"} ｜ 目前設定保額：${unitTxt}`;
+
+      const revBox = document.getElementById("cmReviewBox");
+      if (prod.needsReview || prod.reviewReason) {
+        revBox.textContent = `⚠️ AI 提醒需核對：${prod.reviewReason || "建議點擊下方條款連結確認實際給付內容"}`;
+        revBox.classList.remove("hidden");
+      } else {
+        revBox.classList.add("hidden");
+      }
+
+      const rulesBox = document.getElementById("cmRulesList");
+      rulesBox.innerHTML = "";
+      let rows = [];
+      if (!prod.isCustom && BUILTIN_CLAUSE_SUMMARY[prod.code]) {
+        rows = BUILTIN_CLAUSE_SUMMARY[prod.code](amt);
+      } else if (prod.rules) {
+        const r = prod.rules;
+        const base = Number(prod.baseAmount) || 1;
+        const scale = amt / base;
+        const addScalar = (lbl, v, suffix = "") => { if (v > 0) rows.push([lbl, `${fmtNum(v * scale)}${suffix}`]); };
+        const addRng = (lbl, mn, mx, suffix = "") => { if (mx > 0) rows.push([lbl, `${fmtRange((mn || 0) * scale, mx * scale)}${suffix}`]); };
+        addScalar("疾病住院日額", r.hosp, "/日");
+        addScalar("住院醫療雜費", r.misc);
+        addRng("門診手術", r.surgOutMin, r.surgOutMax);
+        addRng("住院手術", r.surgInMin, r.surgInMax);
+        addScalar("意外門診實支", r.accOut);
+        addScalar("意外住院實支增額", r.accHospExtra, "（住院加給）");
+        addScalar("意外住院日額", r.accHosp, "/日");
+        addRng("意外骨折", r.fracMin, r.fracMax);
+        addRng("重疾／重傷", r.ciMin, r.ciMax);
+        addRng("癌症初次罹患", r.cInitMin, r.cInitMax);
+        addScalar("癌症住院日額", r.cHosp, "/日");
+        addRng("癌症手術", r.cSurgMin, r.cSurgMax);
+        addRng("癌症化療／放療", r.cChemoMin ?? r.cChemo, r.cChemoMax ?? r.cChemo);
+        addScalar("一般身故／意外身故", r.death);
+        addRng("失能（1~11級）", r.disMin, r.disMax);
+        addRng("燒燙傷", r.burnMin, r.burnMax);
+      }
+      if (rows.length === 0) {
+        rulesBox.innerHTML = `<div class="px-3 py-3 text-stone-400 text-center">此商品目前無設定金額或尚未建置給付規則</div>`;
+      } else {
+        rows.forEach(([k, v]) => {
+          const div = document.createElement("div");
+          div.className = "px-3 py-2 flex items-center justify-between gap-3";
+          const s1 = document.createElement("span");
+          s1.className = "text-stone-600 font-medium";
+          s1.textContent = k;
+          const s2 = document.createElement("span");
+          s2.className = "text-stone-900 font-bold text-right";
+          s2.textContent = v;
+          div.appendChild(s1);
+          div.appendChild(s2);
+          rulesBox.appendChild(div);
+        });
+      }
+
+      const linksBox = document.getElementById("cmLinksBox");
+      linksBox.innerHTML = "";
+      const cleanName = String(prod.name || "").replace(/^\[[^\]]+\]\s*/, "").trim();
+      const qBase = `${prod.code} ${cleanName}`.trim();
+      const links = [];
+      if (prod.clauseUrl && /^https?:\/\//i.test(prod.clauseUrl)) {
+        links.push({ label: "開啟已建檔官方條款連結", url: prod.clauseUrl, primary: true });
+      }
+      links.push(
+        { label: `Google 搜尋「${qBase}」條款 PDF`, url: `https://www.google.com/search?q=${encodeURIComponent(qBase + " 條款 filetype:pdf")}` },
+        { label: `Finfo 查詢「${qBase}」保障內容`, url: `https://www.google.com/search?q=${encodeURIComponent("site:finfo.tw " + qBase)}` },
+        { label: `保發中心（TII）查詢「${qBase}」`, url: `https://www.google.com/search?q=${encodeURIComponent("site:tii.org.tw " + qBase)}` }
+      );
+      links.forEach(item => {
+        const a = document.createElement("a");
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.className = item.primary
+          ? "w-full text-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+          : "w-full flex items-center justify-between px-3 py-2 rounded-xl border border-stone-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-xs font-medium text-stone-700 transition";
+        a.textContent = item.primary ? item.label : item.label;
+        if (!item.primary) {
+          const arrow = document.createElement("span");
+          arrow.className = "text-indigo-600 font-bold";
+          arrow.textContent = "↗";
+          a.appendChild(arrow);
+        }
+        linksBox.appendChild(a);
+      });
+
+      modal.classList.remove("hidden");
     }
 
     function buildMedicalStagesData(values) {
@@ -3971,6 +4183,12 @@
       renderCustomExtrasUI();
       renderAll();
       showToast(`已新增「${quad}｜${label}」`);
+    });
+    document.getElementById("btnCloseClauseModal")?.addEventListener("click", () => {
+      document.getElementById("clauseModal")?.classList.add("hidden");
+    });
+    document.getElementById("clauseModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "clauseModal") e.target.classList.add("hidden");
     });
     document.getElementById("btnResetOverrides").addEventListener("click", () => {
       state.overrides = {};
