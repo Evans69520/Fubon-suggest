@@ -2230,9 +2230,9 @@
           const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
           const i = pptxExCounts[ex.quad] || 0;
           pptxExCounts[ex.quad] = i + 1;
-          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.24;
-          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.40, 0.36, { size: ex.label.length > 4 ? 14 : 17, bold: true, color: "2B1699" });
-          addTxt(ex.val, cfg.xVal / 100, yIn, 1.80, 0.36, { size: ex.val.length > 9 ? 13 : 16 });
+          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.30;
+          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.60, 0.44, { size: ex.label.length > 4 ? 17 : cfg.pptxLbl, bold: true, color: "2B1699" });
+          addTxt(ex.val, cfg.xVal / 100, yIn, 1.90, 0.44, { size: ex.val.length > 9 ? 15 : cfg.pptxVal });
         });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
@@ -3083,10 +3083,10 @@
 
 
     const EXTRA_QUAD_LAYOUT = {
-      "小疾病": { xLbl: 165, xVal: 315, y0: 310, dy: 26 },
-      "小意外": { xLbl: 602, xVal: 706, y0: 310, dy: 26 },
-      "大疾病": { xLbl: 165, xVal: 270, y0: 602, dy: 28 },
-      "大意外": { xLbl: 602, xVal: 706, y0: 574, dy: 28 }
+      "小疾病": { xLbl: 165, xVal: 315, y0: 316, dy: 34, lblSize: 28, valSize: 27, pptxLbl: 21, pptxVal: 20 },
+      "小意外": { xLbl: 602, xVal: 706, y0: 316, dy: 34, lblSize: 28, valSize: 27, pptxLbl: 21, pptxVal: 20 },
+      "大疾病": { xLbl: 165, xVal: 328, y0: 612, dy: 40, lblSize: 28, valSize: 26, pptxLbl: 21, pptxVal: 20 },
+      "大意外": { xLbl: 602, xVal: 706, y0: 594, dy: 44, lblSize: 28, valSize: 27, pptxLbl: 21, pptxVal: 20 }
     };
 
     function renderCustomExtrasUI() {
@@ -3140,7 +3140,8 @@
         tLbl.setAttribute("x", cfg.xLbl);
         tLbl.setAttribute("y", y);
         tLbl.setAttribute("fill", "#2B1699");
-        tLbl.setAttribute("font-size", item.label.length > 4 ? "19" : "23");
+        const lblFs = item.label.length > 5 ? 20 : item.label.length > 4 ? 23 : cfg.lblSize;
+        tLbl.setAttribute("font-size", String(lblFs));
         tLbl.setAttribute("font-weight", "700");
         tLbl.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
         tLbl.textContent = item.label;
@@ -3150,7 +3151,8 @@
         tVal.setAttribute("x", cfg.xVal);
         tVal.setAttribute("y", y);
         tVal.setAttribute("fill", "#52483E");
-        tVal.setAttribute("font-size", item.val.length > 9 ? "18" : "22");
+        const valFs = item.val.length > 10 ? 19 : item.val.length > 7 ? 22 : cfg.valSize;
+        tVal.setAttribute("font-size", String(valFs));
         tVal.setAttribute("font-weight", "500");
         tVal.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
         tVal.textContent = item.val;
@@ -3461,9 +3463,9 @@
           const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
           const i = pptxExCounts[ex.quad] || 0;
           pptxExCounts[ex.quad] = i + 1;
-          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.24;
-          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.40, 0.36, { size: ex.label.length > 4 ? 14 : 17, bold: true, color: "2B1699" });
-          addTxt(ex.val, cfg.xVal / 100, yIn, 1.80, 0.36, { size: ex.val.length > 9 ? 13 : 16 });
+          const yIn = (cfg.y0 + i * cfg.dy) / 100 - 0.30;
+          addTxt(ex.label, cfg.xLbl / 100, yIn, 1.60, 0.44, { size: ex.label.length > 4 ? 17 : cfg.pptxLbl, bold: true, color: "2B1699" });
+          addTxt(ex.val, cfg.xVal / 100, yIn, 1.90, 0.44, { size: ex.val.length > 9 ? 15 : cfg.pptxVal });
         });
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
