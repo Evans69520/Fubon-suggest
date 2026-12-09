@@ -3424,15 +3424,16 @@
       const linksBox = document.getElementById("cmLinksBox");
       linksBox.innerHTML = "";
       const cleanName = String(prod.name || "").replace(/^\[[^\]]+\]\s*/, "").trim();
-      const qBase = `${prod.code} ${cleanName}`.trim();
+      const hasRealCode = prod.code && !/^EXT\d+$/i.test(prod.code);
+      const searchKey = hasRealCode ? (prod.code === "HSV" ? `HSV${amt || 3}` : prod.code) : cleanName;
       const links = [];
       if (prod.clauseUrl && /^https?:\/\//i.test(prod.clauseUrl)) {
         links.push({ label: "開啟已建檔官方條款連結", url: prod.clauseUrl, primary: true });
       }
       links.push(
-        { label: `Google 搜尋「${qBase}」條款 PDF`, url: `https://www.google.com/search?q=${encodeURIComponent(qBase + " 條款 filetype:pdf")}` },
-        { label: `Finfo 查詢「${qBase}」保障內容`, url: `https://www.google.com/search?q=${encodeURIComponent("site:finfo.tw " + qBase)}` },
-        { label: `保發中心（TII）查詢「${qBase}」`, url: `https://www.google.com/search?q=${encodeURIComponent("site:tii.org.tw " + qBase)}` }
+        { label: `Finfo 直達查詢「${searchKey}」條款與保障`, url: `https://finfo.tw/products?q%5Bkeyword%5D=${encodeURIComponent(searchKey)}` },
+        { label: `Google 搜尋「${searchKey}」官方條款`, url: `https://www.google.com/search?q=${encodeURIComponent(searchKey + " 保險 條款")}` },
+        { label: `保發中心（TII）官方商品資料庫（進入後輸入 ${searchKey}）`, url: "https://insprod.tii.org.tw/Query.aspx" }
       );
       links.forEach(item => {
         const a = document.createElement("a");
