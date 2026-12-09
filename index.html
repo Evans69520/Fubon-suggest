@@ -436,6 +436,8 @@
                 <option value="小疾病">小疾病</option>
                 <option value="小意外">小意外</option>
                 <option value="大意外">大意外</option>
+                <option value="壽險">壽險</option>
+                <option value="長照失能">長照或失能</option>
               </select>
               <input id="extraLabelInp" type="text" placeholder="項目（如：長照）"
                 class="col-span-4 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
@@ -534,9 +536,9 @@
               font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">大意外</text>
 
             <!-- Bottom Stack -->
-            <text x="500" y="598" text-anchor="middle" fill="#2B1699" font-size="27" font-weight="700"
+            <text id="svg_ltcTitle" x="500" y="598" text-anchor="middle" fill="#2B1699" font-size="27" font-weight="700"
               font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">長期照護或失能</text>
-            <text x="500" y="652" text-anchor="middle" fill="#8C6A43" font-size="34" font-weight="700"
+            <text id="svg_spouseTitle" x="500" y="652" text-anchor="middle" fill="#8C6A43" font-size="34" font-weight="700"
               font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">配偶/子女</text>
             <text id="svg_waiverText" x="500" y="706" text-anchor="middle" fill="#2B1699" font-size="29" font-weight="700"
               font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">豁免：無</text>
@@ -933,7 +935,7 @@
       { key: "death", label: "大意外｜身故" },
       { key: "disability", label: "大意外｜失能" },
       { key: "burn", label: "大意外｜燒燙傷" },
-      { key: "lifeAmt", label: "中間｜壽險額度" }
+      { key: "lifeAmt", label: "壽險額度" }
     ];
 
     const HSV_PLANS = {
@@ -2266,7 +2268,11 @@
         addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
         const pptxExCounts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+        const pptxCenterEx = [];
+        const pptxLtcEx = [];
         (state.customExtras || []).forEach(ex => {
+          if (ex.quad === "壽險") { pptxCenterEx.push(ex); return; }
+          if (ex.quad === "長照失能") { pptxLtcEx.push(ex); return; }
           const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
           const i = pptxExCounts[ex.quad] || 0;
           pptxExCounts[ex.quad] = i + 1;
@@ -2274,6 +2280,14 @@
           addTxt(ex.label, cfg.xLbl / 100, yIn, 1.60, 0.44, { size: ex.label.length > 4 ? 17 : cfg.pptxLbl, bold: true, color: "2B1699" });
           addTxt(ex.val, cfg.xVal / 100, yIn, 1.90, 0.44, { size: ex.val.length > 9 ? 15 : cfg.pptxVal });
         });
+        pptxCenterEx.forEach((ex, idx) => {
+          const txt = `${ex.label} ${ex.val}`.trim();
+          addTxt(txt, 4.10, 3.84 + idx * 0.24, 1.80, 0.28, { size: txt.length > 9 ? 10 : 12, bold: true, color: "2B1699", align: "center" });
+        });
+        if (pptxLtcEx.length > 0) {
+          const joined = pptxLtcEx.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
+          addTxt(joined, 2.80, 5.96, 4.40, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
+        }
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
         slide.addNotes(`${clientName}（${state.clientAge}歲）雙十字保障加總明細：\n` + noteLines.join("\n"));
@@ -3255,8 +3269,13 @@
       g.innerHTML = "";
       const list = Array.isArray(state.customExtras) ? state.customExtras : [];
       const counts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+      const centerList = [];
+      const ltcList = [];
       const ns = "http://www.w3.org/2000/svg";
+
       list.forEach(item => {
+        if (item.quad === "壽險") { centerList.push(item); return; }
+        if (item.quad === "長照失能") { ltcList.push(item); return; }
         const cfg = EXTRA_QUAD_LAYOUT[item.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
         const idx = counts[item.quad] || 0;
         counts[item.quad] = idx + 1;
@@ -3284,6 +3303,43 @@
         tVal.textContent = item.val;
         g.appendChild(tVal);
       });
+
+      // 中間｜壽險 (centered inside lower purple circle)
+      centerList.forEach((item, idx) => {
+        const txt = `${item.label} ${item.val}`.trim();
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", "500");
+        t.setAttribute("y", String(403 + idx * 22));
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("fill", "#2B1699");
+        t.setAttribute("font-size", txt.length > 9 ? "13" : "15");
+        t.setAttribute("font-weight", "700");
+        t.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
+        t.textContent = txt;
+        g.appendChild(t);
+      });
+
+      // 長照或失能 (centered cleanly between 長期照護或失能 and 配偶/子女)
+      const ltcTitleEl = document.getElementById("svg_ltcTitle");
+      const spouseTitleEl = document.getElementById("svg_spouseTitle");
+      if (ltcList.length > 0) {
+        if (ltcTitleEl) ltcTitleEl.setAttribute("y", "588");
+        if (spouseTitleEl) spouseTitleEl.setAttribute("y", "660");
+        const joined = ltcList.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
+        const t = document.createElementNS(ns, "text");
+        t.setAttribute("x", "500");
+        t.setAttribute("y", "620");
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("fill", "#52483E");
+        t.setAttribute("font-size", joined.length > 16 ? "17" : joined.length > 10 ? "20" : "23");
+        t.setAttribute("font-weight", "600");
+        t.setAttribute("font-family", "Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif");
+        t.textContent = joined;
+        g.appendChild(t);
+      } else {
+        if (ltcTitleEl) ltcTitleEl.setAttribute("y", "598");
+        if (spouseTitleEl) spouseTitleEl.setAttribute("y", "652");
+      }
     }
 
 
@@ -3491,8 +3547,10 @@
           const g = col2Groups.find(x => x.title.startsWith("意外"));
           if (g) g.items.push({ label: ex.label, val: ex.val });
           else col2Groups.push({ title: "意外傷害", color: "#B45309", items: [{ label: ex.label, val: ex.val }] });
-        } else if (ex.quad === "大意外") {
+        } else if (ex.quad === "大意外" || ex.quad === "壽險") {
           col4.push({ label: ex.label, val: ex.val });
+        } else if (ex.quad === "長照失能") {
+          col3.push({ label: ex.label, val: ex.val });
         }
       });
       return { col1, col2Groups, col3, col4 };
@@ -3745,7 +3803,11 @@
         addTxt("燒燙傷", 5.32, 5.04, 1.58, 0.46, { size: 21, bold: true, color: "2B1699", align: "right" });
         addTxt(values.burn, 7.02, 5.04, 1.95, 0.46, { size: 20 });
         const pptxExCounts = { "小疾病": 0, "小意外": 0, "大疾病": 0, "大意外": 0 };
+        const pptxCenterEx = [];
+        const pptxLtcEx = [];
         (state.customExtras || []).forEach(ex => {
+          if (ex.quad === "壽險") { pptxCenterEx.push(ex); return; }
+          if (ex.quad === "長照失能") { pptxLtcEx.push(ex); return; }
           const cfg = EXTRA_QUAD_LAYOUT[ex.quad] || EXTRA_QUAD_LAYOUT["大疾病"];
           const i = pptxExCounts[ex.quad] || 0;
           pptxExCounts[ex.quad] = i + 1;
@@ -3753,6 +3815,14 @@
           addTxt(ex.label, cfg.xLbl / 100, yIn, 1.60, 0.44, { size: ex.label.length > 4 ? 17 : cfg.pptxLbl, bold: true, color: "2B1699" });
           addTxt(ex.val, cfg.xVal / 100, yIn, 1.90, 0.44, { size: ex.val.length > 9 ? 15 : cfg.pptxVal });
         });
+        pptxCenterEx.forEach((ex, idx) => {
+          const txt = `${ex.label} ${ex.val}`.trim();
+          addTxt(txt, 4.10, 3.84 + idx * 0.24, 1.80, 0.28, { size: txt.length > 9 ? 10 : 12, bold: true, color: "2B1699", align: "center" });
+        });
+        if (pptxLtcEx.length > 0) {
+          const joined = pptxLtcEx.map(i => `${i.label} ${i.val}`.trim()).join(" ／ ");
+          addTxt(joined, 2.80, 5.96, 4.40, 0.34, { size: joined.length > 16 ? 13 : 16, bold: true, color: "52483E", align: "center" });
+        }
 
         const noteLines = breakdown.map(b => `${b.group}-${b.item}：${values[b.key]}（${b.formula}）`);
         slide.addNotes(`${clientName}（${state.clientAge}歲）雙十字保障加總明細：\n` + noteLines.join("\n"));
