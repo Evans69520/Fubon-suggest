@@ -3431,9 +3431,9 @@
         links.push({ label: "開啟已建檔官方條款連結", url: prod.clauseUrl, primary: true });
       }
       links.push(
-        { label: `Finfo 直達查詢「${searchKey}」條款與保障`, url: `https://finfo.tw/products?q%5Bkeyword%5D=${encodeURIComponent(searchKey)}` },
-        { label: `Google 搜尋「${searchKey}」官方條款`, url: `https://www.google.com/search?q=${encodeURIComponent(searchKey + " 保險 條款")}` },
-        { label: `保發中心（TII）官方商品資料庫（進入後輸入 ${searchKey}）`, url: "https://insprod.tii.org.tw/Query.aspx" }
+        { label: `MY83 免費查詢「${searchKey}」給付與條款`, url: `https://www.google.com/search?q=${encodeURIComponent("site:my83.com.tw/product " + searchKey)}` },
+        { label: `Google 搜尋「${searchKey}」官網條款 / DM`, url: `https://www.google.com/search?q=${encodeURIComponent(searchKey + " 保險 條款")}` },
+        { label: `保發中心（TII）官方商品資料庫（點此並自動複製 ${searchKey}）`, url: "https://insprod.tii.org.tw/Query.aspx", copyText: searchKey }
       );
       links.forEach(item => {
         const a = document.createElement("a");
@@ -3444,6 +3444,12 @@
           ? "w-full text-center px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
           : "w-full flex items-center justify-between px-3 py-2 rounded-xl border border-stone-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-xs font-medium text-stone-700 transition";
         a.textContent = item.primary ? item.label : item.label;
+        if (item.copyText) {
+          a.addEventListener("click", () => {
+            if (navigator.clipboard) navigator.clipboard.writeText(item.copyText).catch(() => {});
+            showToast(`已複製「${item.copyText}」，可在保發中心直接貼上查詢`);
+          });
+        }
         if (!item.primary) {
           const arrow = document.createElement("span");
           arrow.className = "text-indigo-600 font-bold";
