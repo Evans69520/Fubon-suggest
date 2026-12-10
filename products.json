@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T13:05:19+08:00",
+  "updatedAt": "2026-12-10T01:11:07.498Z",
   "aiProxyUrl": "https://script.google.com/macros/s/AKfycbylrgVo5_rEI7Nu5GS6xSJW4IIbJxpPkQwx8isjviYgGoS-gtXe33p--smq1hVZrKMK/exec",
   "options": {
     "sumSurgery": true,
@@ -581,7 +581,7 @@
       "hint": "投保金額以住院醫療日額為準，最低 500 元起保",
       "aiNote": "本險為日額型終身醫療主約，包含住院日額、出院療養、意外住院加給、門診與住院手術、輕度癌症與重大疾病一次金，並具外溢機制及無理賠增值給付。（來源：https://www.fubon.com/life/product/personal/health/HJA4）",
       "isCustom": true,
-      "status": "pending",
+      "status": "approved",
       "rules": {
         "hosp": 1.5,
         "misc": 0,
