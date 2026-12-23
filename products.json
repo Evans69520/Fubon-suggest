@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T15:45:02+08:00",
+  "updatedAt": "2026-12-23T07:48:33.097Z",
   "lastCheckedAt": "2026-12-23T15:45:02+08:00",
   "lastCheckSummary": "新增 8 筆待審（尚有候選待下次抓取）",
   "aiProxyUrl": "https://script.google.com/macros/s/AKfycbylrgVo5_rEI7Nu5GS6xSJW4IIbJxpPkQwx8isjviYgGoS-gtXe33p--smq1hVZrKMK/exec",
@@ -3276,7 +3276,6 @@
       "defaultAmt": 10,
       "hint": "還本型終身壽險，提供身故或完全失能保障，並定期給付生存保險金。",
       "clauseUrl": "https://www.fubon.com/life/product/personal/life-refund/OLA",
-      "aiNote": "（來源：https://www.fubon.com/life/product/personal/life-refund/OLA）",
       "isCustom": true,
       "status": "pending",
       "rules": {
