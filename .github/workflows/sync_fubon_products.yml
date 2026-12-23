@@ -1,8 +1,9 @@
-name: 每週自動抓取富邦新商品
+name: 每日自動抓取新商品
 
 on:
   schedule:
-    - cron: '0 0 * * 1'
+    # 每天 台灣時間 08:00 (UTC 00:00)
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add products.json
-          git diff --staged --quiet || git commit -m "chore: sync pending Fubon Life products"
+          git diff --staged --quiet || git commit -m "chore: daily sync products.json"
           git pull --rebase
           git push
