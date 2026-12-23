@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:11:07.498Z",
+  "updatedAt": "2026-12-23T12:53:50+08:00",
   "aiProxyUrl": "https://script.google.com/macros/s/AKfycbylrgVo5_rEI7Nu5GS6xSJW4IIbJxpPkQwx8isjviYgGoS-gtXe33p--smq1hVZrKMK/exec",
   "options": {
     "sumSurgery": true,
@@ -648,5 +648,7 @@
         "burnMax": 0
       }
     }
-  ]
+  ],
+  "lastCheckedAt": "2026-12-23T12:53:50+08:00",
+  "lastCheckSummary": "無新商品"
 }
