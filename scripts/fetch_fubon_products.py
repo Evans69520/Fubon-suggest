@@ -123,16 +123,20 @@ def parse_with_gemini(client, url, raw_text):
   - surgOutMin / surgOutMax: 門診手術下限與上限
   - surgInMin / surgInMax: 住院手術下限與上限
   - accOut: 意外門診實支
+  - accHospExtra: 意外住院實支增額（無則填 0）
   - accHosp: 意外住院日額
   - fracMin / fracMax: 意外骨折下限與上限
   - ciMin / ciMax: 重大傷病/重大疾病下限與上限
   - cInitMin / cInitMax: 癌症初次罹患下限與上限
   - cHosp: 癌症住院日額（含出院療養）
   - cSurgMin / cSurgMax: 癌症手術下限與上限
-  - cChemo: 癌症化放療日額
+  - cChemoMin / cChemoMax: 癌症化療與放療日額的下限與上限（若相同填同值；若不同如化療800、放療1000則填 min=800, max=1000）
   - death: 一般身故／意外身故保險金
-  - disMin / disMax: 失能保險金下限與上限（1~11級）
+  - disMin / disMax: 僅限意外失能下限與上限（1~11級）
+  - ltcLump: 長照或疾病+意外全失能一次金
+  - ltcMonthly: 長照或疾病+意外全失能月扶助金
   - burnMin / burnMax: 重大燒燙傷下限與上限
+- 【重要排除】：death 與 disMin/disMax 只取「一般基本保額」，一律排除大眾運輸／航空／火災／海外／特定節日等任何增額給付；亦排除顏面傷害、食物中毒、責任險、慰問金等非標準項目。
 - 若無法辨識商品代號或商品內容不完整，請回傳 code 為空字串。
 
 商品資料內容：
@@ -155,9 +159,9 @@ def parse_with_gemini(client, url, raw_text):
                 type=types.Type.OBJECT,
                 properties={k: types.Schema(type=types.Type.NUMBER) for k in [
                     "hosp", "misc", "surgOutMin", "surgOutMax", "surgInMin", "surgInMax",
-                    "accOut", "accHosp", "fracMin", "fracMax",
-                    "ciMin", "ciMax", "cInitMin", "cInitMax", "cHosp", "cChemo", "cSurgMin", "cSurgMax",
-                    "death", "disMin", "disMax", "burnMin", "burnMax"
+                    "accOut", "accHospExtra", "accHosp", "fracMin", "fracMax",
+                    "ciMin", "ciMax", "cInitMin", "cInitMax", "cHosp", "cChemoMin", "cChemoMax", "cSurgMin", "cSurgMax",
+                    "death", "disMin", "disMax", "burnMin", "burnMax", "ltcLump", "ltcMonthly"
                 ]}
             )
         },
@@ -228,11 +232,14 @@ def main():
         except Exception as e:
             print(f"[解析失敗] {url}: {e}")
 
+    taipei_now = datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+    data["lastCheckedAt"] = taipei_now
+    data["lastCheckSummary"] = f"新增 {added} 筆待審" if added > 0 else "無新商品"
+    save_products_json(data)
     if added > 0:
-        save_products_json(data)
-        print(f"完成！共新增 {added} 筆待審核商品至 products.json")
+        print(f"完成！共新增 {added} 筆待審核商品至 products.json（檢查時間：{taipei_now}）")
     else:
-        print("本次無發現新商品。")
+        print(f"本次無發現新商品，已更新檢查時間至 products.json（{taipei_now}）")
 
 
 if __name__ == "__main__":
