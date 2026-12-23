@@ -10,7 +10,7 @@
 import io
 import json
 import os
-import re
+import re, sys, time
 from datetime import datetime, timezone, timedelta
 from html.parser import HTMLParser
 from typing import Dict, List, Optional, Set, Tuple
@@ -27,7 +27,9 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRODUCTS_JSON = os.path.join(ROOT_DIR, "products.json")
 EXTRA_URLS_FILE = os.path.join(ROOT_DIR, "extra_urls.txt")
 
+if hasattr(sys.stdout,"reconfigure"): sys.stdout.reconfigure(line_buffering=True)
 MAX_NEW_PER_RUN = int(os.environ.get("MAX_NEW_PER_RUN", "15"))
+MAX_RUN_SEC = 210
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
 
 # 內建已驗證商品代號（不重複抓）
@@ -138,7 +140,8 @@ def get_available_flash_models(api_key: str) -> List[str]:
     """動態查詢 /v1beta/models 並回傳可用 Flash 模型清單（優先排序）。"""
     url = f"{GEMINI_API_BASE}/models"
     headers = {"x-goog-api-key": api_key}
-    fallback = ["gemini-2.5-flash", "gemini-flash-latest"]
+    fallback = ["gemini-3.8-flash",
+        "gemini-2.5-flash", "gemini-flash-latest"]
     try:
         resp = requests.get(url, headers=headers, timeout=20)
         resp.raise_for_status()
@@ -177,7 +180,7 @@ def get_available_flash_models(api_key: str) -> List[str]:
     for c in sorted(candidates, reverse=True):
         if c not in ordered:
             ordered.append(c)
-    return ordered
+    return ordered[:3]
 
 
 def call_gemini_rest(
@@ -205,10 +208,10 @@ def call_gemini_rest(
         payload["tools"] = [{"google_search": {}}]
 
     last_err = "無可用模型"
-    for model in models:
+    for model in list(models):
         url = f"{GEMINI_API_BASE}/models/{model}:generateContent"
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=60)
+            resp = requests.post(url, headers=headers, json=payload, timeout=25)
             if resp.status_code in (404, 429, 503):
                 last_err = f"{model} HTTP {resp.status_code}"
                 continue
@@ -223,6 +226,7 @@ def call_gemini_rest(
             parts = cands[0].get("content", {}).get("parts") or []
             text_out = "\n".join(str(p.get("text", "")) for p in parts if p.get("text"))
             if text_out.strip():
+                if models[0]!=model: models.remove(model); models.insert(0,model)
                 return text_out
             last_err = f"{model} 回傳空文字"
         except Exception as e:
@@ -330,7 +334,7 @@ def extract_pdf_text(content: bytes, max_pages: int = 10) -> str:
 
 
 def extract_text_from_url(url: str) -> Tuple[str, str]:
-    resp = requests.get(url, headers=HEADERS, timeout=25)
+    resp = requests.get(url, headers=HEADERS, timeout=15)
     resp.raise_for_status()
     ctype = resp.headers.get("Content-Type", "").lower()
 
@@ -350,7 +354,7 @@ def extract_text_from_url(url: str) -> Tuple[str, str]:
         if PdfReader is None:
             break
         try:
-            p_resp = requests.get(pdf_url, headers=HEADERS, timeout=25)
+            p_resp = requests.get(pdf_url, headers=HEADERS, timeout=15)
             p_resp.raise_for_status()
             pdf_text = extract_pdf_text(p_resp.content, max_pages=8)
             if pdf_text.strip():
@@ -452,9 +456,11 @@ def main() -> None:
     candidates = sorted(u for u in urls if u not in known_urls and not is_excluded_url(u))
     print(f"合併後共有 {len(candidates)} 個候選商品頁面，本次上限新增 {MAX_NEW_PER_RUN} 筆...")
 
+    t0 = time.time()
     added = 0
     remaining = 0
     for idx, url in enumerate(candidates):
+        if time.time()-t0 > MAX_RUN_SEC: print('[達時限提前收尾]'); remaining=len(candidates)-idx; break
         tail = url.rstrip("/").split("/")[-1].upper()
         if tail in known_codes:
             continue
