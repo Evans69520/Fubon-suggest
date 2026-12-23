@@ -4833,26 +4833,41 @@ ${JSON.stringify(knownList)}
 
     updateAdminSyncBadge();
     // When hosted on a web domain (e.g. GitHub Pages), auto-sync products.json
+    // Prefer raw.githubusercontent.com so GitHub Actions bot commits appear immediately without waiting for Pages rebuild
     if (location.protocol === "http:" || location.protocol === "https:") {
-      fetch("./products.json?t=" + Date.now())
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
-          if (!data || !Array.isArray(data.customProducts)) return;
-          if (typeof data.aiProxyUrl === "string") teamConfig.aiProxyUrl = data.aiProxyUrl;
-          teamConfig.customProducts = data.customProducts;
-          if (data.options) {
-            teamConfig.options = Object.assign(teamConfig.options, data.options);
-            sessionOptions = Object.assign({}, teamConfig.options);
+      const applyRemoteProducts = (data) => {
+        if (!data || !Array.isArray(data.customProducts)) return;
+        if (typeof data.aiProxyUrl === "string") teamConfig.aiProxyUrl = data.aiProxyUrl;
+        teamConfig.customProducts = data.customProducts;
+        if (data.options) {
+          teamConfig.options = Object.assign(teamConfig.options, data.options);
+          sessionOptions = Object.assign({}, teamConfig.options);
+        }
+        teamConfig.lastCheckedAt = data.lastCheckedAt || "";
+        teamConfig.lastCheckSummary = data.lastCheckSummary || "";
+        teamConfig.updatedAt = data.updatedAt || "";
+        updateAdminSyncBadge();
+        syncStaticInputs();
+        syncAdminUI();
+        renderAll();
+      };
+      const ghMatch = location.hostname.match(/^([^.]+)\.github\.io$/i);
+      const repoSeg = location.pathname.split("/").filter(Boolean)[0] || "";
+      const rawUrl = (ghMatch && repoSeg)
+        ? `https://raw.githubusercontent.com/${ghMatch[1]}/${repoSeg}/main/products.json?t=${Date.now()}`
+        : "";
+      const primaryUrl = rawUrl || ("./products.json?t=" + Date.now());
+      fetch(primaryUrl)
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(applyRemoteProducts)
+        .catch(() => {
+          if (rawUrl) {
+            fetch("./products.json?t=" + Date.now())
+              .then(r => r.ok ? r.json() : null)
+              .then(applyRemoteProducts)
+              .catch(() => {});
           }
-          teamConfig.lastCheckedAt = data.lastCheckedAt || "";
-          teamConfig.lastCheckSummary = data.lastCheckSummary || "";
-          teamConfig.updatedAt = data.updatedAt || "";
-          updateAdminSyncBadge();
-          syncStaticInputs();
-          syncAdminUI();
-          renderAll();
-        })
-        .catch(() => {});
+        });
     }
   </script>
 </body>
