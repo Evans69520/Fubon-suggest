@@ -180,7 +180,7 @@ def get_available_flash_models(api_key: str) -> List[str]:
     for c in sorted(candidates, reverse=True):
         if c not in ordered:
             ordered.append(c)
-    return ordered[:3]
+    return ordered[:2]
 
 
 def call_gemini_rest(
@@ -211,7 +211,10 @@ def call_gemini_rest(
     for model in list(models):
         url = f"{GEMINI_API_BASE}/models/{model}:generateContent"
         try:
-            resp = requests.post(url, headers=headers, json=payload, timeout=25)
+            pl = dict(payload)
+            if "2.5-flash" in model:
+                pl["generationConfig"] = dict(gen_cfg, thinkingConfig={"thinkingBudget": 0})
+            resp = requests.post(url, headers=headers, json=pl, timeout=35)
             if resp.status_code in (404, 429, 503):
                 last_err = f"{model} HTTP {resp.status_code}"
                 continue
@@ -300,11 +303,8 @@ def discover_urls_from_html() -> Set[str]:
 def discover_urls_with_gemini(api_key: str, models: List[str], known_codes: Set[str]) -> List[str]:
     """利用 Gemini REST API + Google Search 探索官網動態分頁背後的現售非網銷保障型商品網址。"""
     queries = [
-        "富邦人壽 現售 住院醫療 實支實付 手術險 主約 附約（排除網路投保）",
-        "富邦人壽 現售 防癌險 癌症險（排除網路投保）",
-        "富邦人壽 現售 重大傷病 重大疾病 長期照顧險（排除網路投保）",
-        "富邦人壽 現售 意外險 傷害保險 骨折（排除網路投保、旅平險）",
-        "富邦人壽 現售 保障型 終身壽險 定期壽險（排除網路投保、投資型、年金、外幣儲蓄）",
+        "富邦人壽 現售 住院醫療 實支實付 手術險 防癌險 重大傷病 長照險（排除網路投保）",
+        "富邦人壽 現售 意外險 傷害險 骨折 保障型終身壽險 定期壽險（排除網路投保、投資型、年金、旅平險）",
     ]
     found_urls: Set[str] = set()
     for q in queries:
