@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T06:29:51.611Z",
+  "updatedAt": "2026-12-23T06:29:55.235Z",
   "lastCheckedAt": "2026-12-23T14:20:56+08:00",
   "lastCheckSummary": "批次匯入現售保障商品（累計 70 筆）",
   "aiProxyUrl": "https://script.google.com/macros/s/AKfycbylrgVo5_rEI7Nu5GS6xSJW4IIbJxpPkQwx8isjviYgGoS-gtXe33p--smq1hVZrKMK/exec",
@@ -528,7 +528,7 @@
       "hint": "罹癌且接受標靶治療一次給付保險金，含原位癌，十年期保證續保",
       "aiNote": "1. 癌症標靶治療保險金：被保險人於90日等待期滿後經診斷確定罹患癌症（含原位癌與惡性腫瘤），經專科醫師指示實際接受癌症標靶治療者，按保險金額一次給付，給付後本附約效力終止，終身以一次為限。\n2. 承保年齡30~61歲，保障與繳費年期為10年期，保證續保至71歲，續保時依當時年齡重新計算保費。\n3. 投保限額30萬~60萬元，無解約金。（現售：台幣｜10年期｜30~61歲｜上市111/05/13）",
       "isCustom": true,
-      "status": "pending",
+      "status": "approved",
       "rules": {
         "hosp": 0,
         "misc": 0,
