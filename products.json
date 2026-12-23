@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T06:29:55.235Z",
+  "updatedAt": "2026-12-23T06:29:57.927Z",
   "lastCheckedAt": "2026-12-23T14:20:56+08:00",
   "lastCheckSummary": "批次匯入現售保障商品（累計 70 筆）",
   "aiProxyUrl": "https://script.google.com/macros/s/AKfycbylrgVo5_rEI7Nu5GS6xSJW4IIbJxpPkQwx8isjviYgGoS-gtXe33p--smq1hVZrKMK/exec",
@@ -573,7 +573,7 @@
       "hint": "罹癌後接受癌症基因檢測給付一次金，10年期保證續保至71歲。",
       "aiNote": "1. 等待期間90日（續保免等待期），10年期保證續保，續保最高至71歲。2. 投保年齡限30~61歲，保額固定為15萬元。3. 給付項目僅有「罹癌後癌症基因檢測保險金」，經病理檢驗確定罹患癌症（含原位癌及初期、輕度、重度癌症），且經醫院專科醫師指示實際接受癌症基因檢測者，依保額一次給付（給付15萬元），給付後本附約終止。4. 同一被保險人限投保一張，且與CMR、CLO、CLS等精準醫療商品不可重複投保。（現售：台幣｜10年期｜30~61歲｜上市111/05/13）",
       "isCustom": true,
-      "status": "pending",
+      "status": "approved",
       "rules": {
         "hosp": 0,
         "misc": 0,
