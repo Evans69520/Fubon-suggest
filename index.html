@@ -161,10 +161,30 @@
           </div>
           <div>
             <label for="inputAge" class="block text-xs font-medium text-stone-600 mb-1">
-              保險年齡 <span class="text-stone-400">(&lt;15歲自動退還未到期)</span>
+              保險年齡 <span class="text-stone-400">(&lt;15歲退還未到期)</span>
             </label>
             <input id="inputAge" type="number" min="0" max="100" value="50"
               class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="contract-feature-el hidden">
+            <label for="inputSex" class="block text-xs font-medium text-stone-600 mb-1">性別（查費率表用）</label>
+            <select id="inputSex"
+              class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="男" selected>男</option>
+              <option value="女">女</option>
+            </select>
+          </div>
+          <div class="contract-feature-el hidden">
+            <label for="inputOccClass" class="block text-xs font-medium text-stone-600 mb-1">職業等級（意外險用）</label>
+            <select id="inputOccClass"
+              class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1" selected>第 1 類（內勤／一般）</option>
+              <option value="2">第 2 類（外勤／輕度）</option>
+              <option value="3">第 3 類（技術／中度）</option>
+              <option value="4">第 4 類（駕駛／機械）</option>
+              <option value="5">第 5 類（高空／重工）</option>
+              <option value="6">第 6 類（特殊高危）</option>
+            </select>
           </div>
         </div>
       </div>
@@ -370,6 +390,16 @@
                 <span class="block text-xs text-stone-500">15 歲以上成人身故合計＝意外險＋所有壽險；取消後僅計意外險身故</span>
               </span>
             </label>
+            <div class="pt-2 mt-2 border-t border-indigo-100 rounded-xl bg-amber-50/70 border border-amber-200 p-2.5">
+              <label class="flex items-start gap-2.5 cursor-pointer">
+                <input id="optEnableContract" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-amber-400 text-indigo-700 focus:ring-indigo-500" />
+                <span class="text-stone-800 leading-snug text-xs">
+                  <strong class="font-bold text-indigo-950">開放「契約明細＆保費試算」給全體夥伴</strong>
+                  <span id="contractFlagBadge" class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">僅管理員可見</span>
+                  <span class="block text-[11px] text-stone-500 mt-0.5">未勾選前夥伴畫面維持原樣不受打擾；確認測試無誤後勾選即自動同步開放全團隊。</span>
+                </span>
+              </label>
+            </div>
             <div class="pt-1.5">
               <label for="optGlobalMode" class="block text-xs font-bold text-indigo-950 mb-1">
                 公版全圖加總邏輯模式（連動所有項目）
@@ -428,6 +458,28 @@
             </button>
           </div>
         </div>
+
+        <div class="pt-3 border-t border-stone-100 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-indigo-950">官方費率表管理（零誤差自動查表 `rates.json`）</label>
+            <span id="rateTableCountBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">已建檔 0 筆費率</span>
+          </div>
+          <p class="text-[11px] text-stone-500">系統絕不猜測費率。管理員可匯入官方費率 CSV（欄位：<code>code,term,sexOrOcc,age,baseAmount,annualRate</code>）或 JSON，匯入後切換年齡／性別／年期將自動精算保費。</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition cursor-pointer">
+              匯入官方費率 CSV / JSON
+              <input id="inputRateTableFile" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
+            </label>
+            <button id="btnDownloadRateTpl" type="button"
+              class="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-300 text-xs font-medium transition">
+              下載 CSV 範本
+            </button>
+            <button id="btnExportRatesJson" type="button"
+              class="px-3 py-1.5 rounded-lg bg-white text-indigo-700 hover:bg-indigo-50 border border-indigo-200 text-xs font-medium transition">
+              匯出 rates.json
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Manual Override Accordion -->
@@ -483,6 +535,7 @@
           <div class="inline-flex rounded-xl border border-stone-200 bg-stone-100 p-1 text-xs font-bold">
             <button id="btnViewCross" type="button" class="px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition">雙十字圖</button>
             <button id="btnViewMedical" type="button" class="px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">醫療前中後</button>
+            <button id="btnViewContract" type="button" class="contract-feature-el hidden px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">契約明細＆保費</button>
           </div>
           <span class="text-xs text-stone-400 hidden sm:inline">4:3 投影片比例</span>
         </div>
@@ -677,6 +730,75 @@
             <text x="868" y="232" text-anchor="middle" fill="#92400E" font-size="15" font-weight="600" font-family="Noto Sans TC, PingFang TC, Microsoft JhengHei, sans-serif">家人的一筆錢</text>
             <g id="ms_col4_items"></g>
           </svg>
+          <!-- View 3: 契約明細＆保費試算 (Modern Executive Schedule) -->
+          <div id="contractSummaryPanel" class="hidden bg-[#FAF8F3] text-stone-800 p-4 sm:p-5 space-y-4">
+            <!-- Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-stone-200/90">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">契約明細與保費試算</h3>
+                  <span id="csClientPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
+                    Evans｜男｜50歲｜1類
+                  </span>
+                </div>
+                <p class="text-[11px] text-stone-500 mt-0.5">調整左側年期、保額或優惠% 即時連動試算｜分期係數採富邦標準（半年 0.52／季 0.262／月 0.088）</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl border border-stone-300 bg-white p-0.5 text-xs font-bold shadow-xs" id="csPayModeGroup">
+                  <button type="button" data-paymode="annual" class="cs-paymode-btn px-2.5 py-1 rounded-lg bg-indigo-700 text-white transition">年繳</button>
+                  <button type="button" data-paymode="semi" class="cs-paymode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">半年繳</button>
+                  <button type="button" data-paymode="quarterly" class="cs-paymode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">季繳</button>
+                  <button type="button" data-paymode="monthly" class="cs-paymode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition">月繳</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Global Discount Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2 text-xs">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-stone-700">快速套用全單轉帳／集彙優惠：</span>
+                <button type="button" data-alldisc="0" class="cs-alldisc-btn px-2 py-0.5 rounded-md bg-stone-100 hover:bg-indigo-100 text-stone-700 font-semibold transition">0%</button>
+                <button type="button" data-alldisc="1" class="cs-alldisc-btn px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-semibold transition">1%</button>
+                <button type="button" data-alldisc="2" class="cs-alldisc-btn px-2 py-0.5 rounded-md bg-stone-100 hover:bg-indigo-100 text-stone-700 font-semibold transition">2%</button>
+                <button type="button" data-alldisc="3" class="cs-alldisc-btn px-2 py-0.5 rounded-md bg-stone-100 hover:bg-indigo-100 text-stone-700 font-semibold transition">3%</button>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-stone-500">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>官方費率</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>建議書／手動輸入</span>
+              </div>
+            </div>
+
+            <!-- Schedule Table -->
+            <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-xs">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-100">
+                      <th class="py-2.5 pl-3 pr-2 font-semibold">商品名稱</th>
+                      <th class="py-2.5 px-2 font-semibold text-center">代號</th>
+                      <th class="py-2.5 px-2 font-semibold text-right">保額</th>
+                      <th class="py-2.5 px-2 font-semibold text-center">年期</th>
+                      <th id="csColOrigHead" class="py-2.5 px-2 font-semibold text-right">年繳保費</th>
+                      <th class="py-2.5 px-1.5 font-semibold text-center">優惠%</th>
+                      <th class="py-2.5 px-1.5 font-semibold text-center">高保%</th>
+                      <th id="csColDiscHead" class="py-2.5 pl-2 pr-3 font-semibold text-right">優惠後保費</th>
+                    </tr>
+                  </thead>
+                  <tbody id="csTableBody" class="divide-y divide-stone-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 4-Mode Payment Comparison KPI Grid -->
+            <div id="csModalGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums"></div>
+
+            <!-- Missing Premium Warning & Footer Note -->
+            <div id="csMissingWarn" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400 pt-1">
+              <span>※ 僅供保費試算參考，實際保費與承保規則以保險公司正式核保及保單條款為準。</span>
+              <button id="btnCopyContractText" type="button" class="text-indigo-700 hover:underline font-semibold">複製契約明細文字</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -924,6 +1046,419 @@
     // =========================================================================
     // 1. BUILT-IN PRODUCT CATALOG (Grounded Fubon Life Rules)
     // =========================================================================
+    // =========================================================================
+    // 1B. OFFICIAL RATE TABLE ENGINE & CONTRACT SCHEDULE (Zero-Guessing Policy)
+    // =========================================================================
+    const PRODUCT_TERM_OPTIONS = {
+      XWS5: ["20年", "15年", "10年"],
+      HKR5: ["90歲"],
+      HSV:  ["1年"],
+      SJR1: ["90歲"],
+      CWR3: ["20年", "15年", "10年", "95歲"],
+      PCC5: ["95歲", "20年"],
+      SDL:  ["20年", "15年", "10年"],
+      ADG:  ["1年"],
+      ADH:  ["1年"],
+      ADM:  ["1年"],
+      TMR:  ["1年"],
+      CIA:  ["20年", "15年", "10年"],
+      CIB:  ["20年", "15年", "10年"]
+    };
+
+    const ACCIDENT_OCC_CODES = new Set(["ADG", "ADH", "ADM", "TMR", "ADN", "AJJ", "AJK", "AJC1", "AJI", "ALA"]);
+
+    // 100% 依正式建議書核對過之官方費率基準（僅收錄已驗證之年齡／性別／職業，絕不臆測未驗證費率）
+    // Key format: `${CODE}|${TERM}|${SEX_OR_OCC}|${AGE}` -> { base: baseAmount, rate: annualNTD }
+    const BUILTIN_VERIFIED_RATES = {
+      "XWS5|20年|男|50": { base: 10, rate: 5430 },
+      "HKR5|90歲|男|50": { base: 1000, rate: 16110 },
+      "HSV3|1年|男|50":  { base: 1, rate: 22480 },
+      "SJR1|90歲|男|50": { base: 1000, rate: 6720 },
+      "PCC5|95歲|男|50": { base: 1, rate: 7894 },
+      "ADG|1年|1類|50":  { base: 200, rate: 2460 },
+      "ADH|1年|1類|50":  { base: 50, rate: 4900 },
+      "ADM|1年|1類|50":  { base: 2000, rate: 1320 },
+      "TMR|1年|1類|50":  { base: 10, rate: 2395 },
+      "CIA|20年|男|50":  { base: 100, rate: 60000 }
+    };
+
+    let dynamicRateTable = Object.assign({}, BUILTIN_VERIFIED_RATES);
+    let activePayMode = "annual"; // annual | semi | quarterly | monthly
+
+    const PAY_MODES = {
+      annual:    { label: "年繳",   factor: 1,     times: 1 },
+      semi:      { label: "半年繳", factor: 0.52,  times: 2 },
+      quarterly: { label: "季繳",   factor: 0.262, times: 4 },
+      monthly:   { label: "月繳",   factor: 0.088, times: 12 }
+    };
+
+    function canSeeContractFeature() {
+      return isAdmin || !!(teamConfig.options && teamConfig.options.enableContractFeature);
+    }
+
+    function syncContractFeatureVisibility() {
+      const visible = canSeeContractFeature();
+      document.querySelectorAll(".contract-feature-el").forEach(el => {
+        el.classList.toggle("hidden", !visible);
+      });
+      if (!visible && activeViewMode === "contract") {
+        setActiveViewMode("cross");
+      }
+      const cb = document.getElementById("optEnableContract");
+      const badge = document.getElementById("contractFlagBadge");
+      const pub = !!(teamConfig.options && teamConfig.options.enableContractFeature);
+      if (cb) cb.checked = pub;
+      if (badge) {
+        badge.textContent = pub ? "已開放夥伴使用" : "僅管理員可見";
+        badge.className = pub
+          ? "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800"
+          : "ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900";
+      }
+    }
+
+    function getTermOptionsForProduct(prod) {
+      if (Array.isArray(prod.termOptions) && prod.termOptions.length) return prod.termOptions;
+      if (PRODUCT_TERM_OPTIONS[prod.code]) return PRODUCT_TERM_OPTIONS[prod.code];
+      if (prod.category === "意外") return ["1年"];
+      if (prod.category === "主約壽險") return ["20年", "15年", "10年", "6年"];
+      return ["1年", "20年", "15年", "10年", "90歲", "95歲"];
+    }
+
+    function getDefaultTermForProduct(prod) {
+      return getTermOptionsForProduct(prod)[0] || "1年";
+    }
+
+    function ensureRiderMeta(code, prod) {
+      if (!state.riders[code]) return null;
+      const r = state.riders[code];
+      if (!r.term) r.term = getDefaultTermForProduct(prod || { code, category: "醫療" });
+      if (r.discPct === undefined || r.discPct === null) r.discPct = 1;
+      if (r.highPremPct === undefined || r.highPremPct === null) r.highPremPct = 0;
+      if (r.manualAnnual === undefined) r.manualAnnual = null;
+      if (r.manualBaseAmt === undefined) r.manualBaseAmt = null;
+      return r;
+    }
+
+    function lookupOfficialAnnualPremium(prod, amount, term) {
+      const amt = Number(amount) || 0;
+      if (amt <= 0) return null;
+      const age = Number(state.clientAge) || 0;
+      const sex = state.clientSex || "男";
+      const occ = `${state.clientOccClass || 1}類`;
+      const lookupCode = prod.code === "HSV" ? `HSV${amt}` : prod.code;
+      const effAmt = prod.code === "HSV" ? 1 : amt;
+      const isAcc = ACCIDENT_OCC_CODES.has(prod.code) || prod.category === "意外";
+
+      const keysToTry = isAcc
+        ? [`${lookupCode}|${term}|${occ}|${age}`, `${lookupCode}|${term}|${occ}|ALL`, `${lookupCode}|${term}|${sex}|${age}`]
+        : [`${lookupCode}|${term}|${sex}|${age}`, `${lookupCode}|${term}|ALL|${age}`];
+
+      for (const k of keysToTry) {
+        const entry = dynamicRateTable[k];
+        if (entry && Number(entry.rate) > 0 && Number(entry.base) > 0) {
+          return {
+            annual: Math.round((Number(entry.rate) / Number(entry.base)) * effAmt),
+            source: "official"
+          };
+        }
+      }
+      return null;
+    }
+
+    function getEffectivePremium(prod) {
+      const r = ensureRiderMeta(prod.code, prod);
+      if (!r || !r.enabled) return null;
+      const amt = Number(r.amount) || 0;
+      const term = r.term || getDefaultTermForProduct(prod);
+      const discPct = Math.max(0, Math.min(20, Number(r.discPct) || 0));
+      const highPremPct = Math.max(0, Math.min(20, Number(r.highPremPct) || 0));
+
+      let annual = 0;
+      let source = "missing"; // official | manual | missing
+      const official = lookupOfficialAnnualPremium(prod, amt, term);
+
+      if (r.manualAnnual !== null && r.manualAnnual !== "" && Number(r.manualAnnual) > 0 && !official) {
+        const mBase = Number(r.manualBaseAmt) > 0 ? Number(r.manualBaseAmt) : amt;
+        annual = prod.code === "HSV" ? Math.round(Number(r.manualAnnual)) : Math.round((Number(r.manualAnnual) / mBase) * amt);
+        source = "manual";
+      } else if (official && (r.manualAnnual === null || r.manualAnnual === "")) {
+        annual = official.annual;
+        source = "official";
+      } else if (r.manualAnnual !== null && r.manualAnnual !== "" && Number(r.manualAnnual) > 0) {
+        const mBase = Number(r.manualBaseAmt) > 0 ? Number(r.manualBaseAmt) : amt;
+        annual = prod.code === "HSV" ? Math.round(Number(r.manualAnnual)) : Math.round((Number(r.manualAnnual) / mBase) * amt);
+        source = "manual";
+      }
+
+      const discounted = annual > 0 ? Math.round(annual * (1 - (discPct + highPremPct) / 100)) : 0;
+      return {
+        code: prod.code === "HSV" ? `HSV${amt}` : prod.code,
+        baseCode: prod.code,
+        name: prod.name,
+        category: prod.category,
+        amount: amt,
+        amountLabel: prod.code === "HSV" ? "1單位" : `${amt.toLocaleString("en-US")}${prod.unit || ""}`,
+        term,
+        annual,
+        discPct,
+        highPremPct,
+        discounted,
+        source,
+        isPrimary: prod.category === "主約壽險" || (term && (term.includes("20") || term.includes("15") || term.includes("10")) && prod.category !== "醫療")
+      };
+    }
+
+    function computeContractSchedule() {
+      const rows = [];
+      getAllProducts().forEach(prod => {
+        const st = state.riders[prod.code];
+        if (!st || !st.enabled) return;
+        const info = getEffectivePremium(prod);
+        if (info) rows.push(info);
+      });
+      // Sort: 主約壽險 first, then others A-Z
+      rows.sort((a, b) => {
+        if (a.category === "主約壽險" && b.category !== "主約壽險") return -1;
+        if (b.category === "主約壽險" && a.category !== "主約壽險") return 1;
+        return a.code.localeCompare(b.code, "en");
+      });
+
+      const origAnnual = rows.reduce((s, r) => s + r.annual, 0);
+      const discAnnual = rows.reduce((s, r) => s + r.discounted, 0);
+
+      const modes = {};
+      Object.keys(PAY_MODES).forEach(mk => {
+        const cfg = PAY_MODES[mk];
+        const origPer = mk === "annual" ? origAnnual : rows.reduce((s, r) => s + Math.round(r.annual * cfg.factor), 0);
+        const discPer = mk === "annual" ? discAnnual : rows.reduce((s, r) => s + Math.round(r.discounted * cfg.factor), 0);
+        const origYear = origPer * cfg.times;
+        const discYear = discPer * cfg.times;
+        modes[mk] = {
+          label: cfg.label,
+          times: cfg.times,
+          origPer,
+          discPer,
+          origYear,
+          discYear,
+          origExtra: Math.max(0, origYear - origAnnual),
+          discExtra: Math.max(0, discYear - discAnnual)
+        };
+      });
+
+      const missingList = rows.filter(r => r.source === "missing").map(r => r.code);
+      return { rows, origAnnual, discAnnual, modes, missingList };
+    }
+
+    function fmtMoney(n) {
+      if (!n || n <= 0) return "—";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function updateRateBadge() {
+      const el = document.getElementById("rateTableCountBadge");
+      if (el) el.textContent = `已建檔 ${Object.keys(dynamicRateTable).length} 筆費率`;
+    }
+
+    function renderContractPanel() {
+      const body = document.getElementById("csTableBody");
+      const grid = document.getElementById("csModalGrid");
+      const pill = document.getElementById("csClientPill");
+      const warn = document.getElementById("csMissingWarn");
+      if (!body || !grid) return;
+
+      const name = (state.clientName || "客戶姓名").trim();
+      const sex = state.clientSex || "男";
+      const occ = state.clientOccClass || 1;
+      if (pill) pill.textContent = `${name}｜${sex}｜${state.clientAge}歲｜${occ}類`;
+
+      const { rows, modes, missingList } = computeContractSchedule();
+      const pmCfg = PAY_MODES[activePayMode] || PAY_MODES.annual;
+      const hOrig = document.getElementById("csColOrigHead");
+      const hDisc = document.getElementById("csColDiscHead");
+      if (hOrig) hOrig.textContent = `${pmCfg.label}保費`;
+      if (hDisc) hDisc.textContent = `優惠後${pmCfg.label}`;
+
+      body.innerHTML = "";
+      if (rows.length === 0) {
+        body.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-stone-400">尚未加入任何商品，請於左側選擇商品或上傳建議書</td></tr>`;
+      } else {
+        rows.forEach(r => {
+          const dispOrig = activePayMode === "annual" ? r.annual : Math.round(r.annual * pmCfg.factor);
+          const dispDisc = activePayMode === "annual" ? r.discounted : Math.round(r.discounted * pmCfg.factor);
+          const dotColor = r.source === "official" ? "bg-emerald-500" : (r.source === "manual" ? "bg-amber-400" : "bg-stone-300");
+          const dotTitle = r.source === "official" ? "官方費率表精算" : (r.source === "manual" ? "建議書帶入／手動輸入" : "尚未輸入保費");
+          const tr = document.createElement("tr");
+          tr.className = r.category === "主約壽險" ? "bg-indigo-50/60 font-semibold" : "hover:bg-stone-50/80";
+          tr.innerHTML = `
+            <td class="py-2.5 pl-3 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}" title="${dotTitle}"></span>
+                <span class="${r.category === "主約壽險" ? "text-indigo-950 font-bold" : "text-stone-800"}">${r.name}</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-2 text-center"><span class="px-1.5 py-0.5 rounded bg-stone-800 text-white text-[11px] font-bold">${r.code}</span></td>
+            <td class="py-2.5 px-2 text-right font-medium text-stone-800">${r.amountLabel}</td>
+            <td class="py-2.5 px-2 text-center text-stone-600">${r.term}</td>
+            <td class="py-2.5 px-2 text-right text-stone-700">${fmtMoney(dispOrig)}</td>
+            <td class="py-2.5 px-1.5 text-center text-stone-500">${r.discPct}%</td>
+            <td class="py-2.5 px-1.5 text-center text-stone-500">${r.highPremPct}%</td>
+            <td class="py-2.5 pl-2 pr-3 text-right font-bold text-indigo-950">${fmtMoney(dispDisc)}</td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      grid.innerHTML = "";
+      ["annual", "semi", "quarterly", "monthly"].forEach(mk => {
+        const m = modes[mk];
+        const isAct = mk === activePayMode;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = `text-left rounded-2xl p-3 border transition ${
+          isAct
+            ? "bg-indigo-950 text-white border-indigo-900 shadow-md"
+            : "bg-white text-stone-800 border-stone-200 hover:border-indigo-300"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold ${isAct ? "text-amber-300" : "text-indigo-900"}">${m.label}</span>
+            ${mk !== "annual" && m.discExtra > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full ${isAct ? "bg-rose-500/30 text-rose-200" : "bg-rose-50 text-rose-600"}">多 $${fmtMoney(m.discExtra)}</span>` : `<span class="text-[10px] ${isAct ? "text-emerald-300" : "text-emerald-600"} font-semibold">最省</span>`}
+          </div>
+          <div class="text-[11px] ${isAct ? "text-indigo-200" : "text-stone-400"}">原始：$${fmtMoney(m.origPer)}</div>
+          <div class="text-lg font-extrabold tracking-tight mt-0.5 ${isAct ? "text-white" : "text-slate-900"}">$${fmtMoney(m.discPer)}</div>
+          ${mk !== "annual" && m.discYear > 0 ? `<div class="text-[10px] mt-1 ${isAct ? "text-indigo-200" : "text-stone-500"}">年總繳 $${fmtMoney(m.discYear)}</div>` : `<div class="text-[10px] mt-1 ${isAct ? "text-indigo-200" : "text-stone-500"}">優惠省 $${fmtMoney(Math.max(0, m.origPer - m.discPer))}</div>`}
+        `;
+        card.addEventListener("click", () => {
+          activePayMode = mk;
+          syncPayModeUI();
+          renderContractPanel();
+        });
+        grid.appendChild(card);
+      });
+
+      if (warn) {
+        if (missingList.length > 0) {
+          warn.textContent = `⚠️ ${missingList.join("、")} 尚無「${state.clientAge}歲／${sex}／${occ}類」的官方費率表，請於左側該商品列手動填入年繳保費，或上傳建議書截圖／PDF 自動帶入。`;
+          warn.classList.remove("hidden");
+        } else {
+          warn.classList.add("hidden");
+        }
+      }
+    }
+
+    function syncPayModeUI() {
+      document.querySelectorAll(".cs-paymode-btn").forEach(btn => {
+        const isAct = btn.getAttribute("data-paymode") === activePayMode;
+        btn.className = isAct
+          ? "cs-paymode-btn px-2.5 py-1 rounded-lg bg-indigo-700 text-white transition"
+          : "cs-paymode-btn px-2.5 py-1 rounded-lg text-stone-600 hover:text-stone-900 transition";
+      });
+    }
+
+    function exportContractPptx(forKeynote = false) {
+      if (typeof PptxGenJS === "undefined") { showToast("PPTX 匯出模組載入中，請稍候再試", true); return; }
+      try {
+        const { rows, modes } = computeContractSchedule();
+        const clientName = (state.clientName || "客戶").trim();
+        const fontFace = forKeynote ? "PingFang TC" : "Microsoft JhengHei";
+        const pptx = new PptxGenJS();
+        pptx.defineLayout({ name: "STD43", width: 10, height: 7.5 });
+        pptx.layout = "STD43";
+        pptx.title = `${clientName} 契約明細與保費試算`;
+
+        const slide = pptx.addSlide();
+        slide.background = { color: "FAF8F3" };
+        slide.addText("契約明細與保費試算表", { x: 0.45, y: 0.32, w: 5.5, h: 0.5, fontFace, fontSize: 24, bold: true, color: "1E293B" });
+        slide.addShape(pptx.ShapeType.roundRect, { x: 6.5, y: 0.36, w: 3.05, h: 0.42, fill: { color: "EEF2FF" }, line: { color: "C7D2FE", width: 1 }, rectRadius: 0.2 });
+        slide.addText(`${clientName}｜${state.clientSex || "男"}｜${state.clientAge}歲｜${state.clientOccClass || 1}類`, { x: 6.5, y: 0.36, w: 3.05, h: 0.42, fontFace, fontSize: 12, bold: true, color: "312E81", align: "center", valign: "middle" });
+
+        const tableRows = [[
+          { text: "商品名稱", options: { bold: true, color: "FFFFFF", fill: "1E293B" } },
+          { text: "代號", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "center" } },
+          { text: "保額", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "right" } },
+          { text: "年期", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "center" } },
+          { text: "年繳保費", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "right" } },
+          { text: "優惠%", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "center" } },
+          { text: "優惠後保費", options: { bold: true, color: "FFFFFF", fill: "1E293B", align: "right" } }
+        ]];
+        rows.forEach((r, idx) => {
+          const bg = r.category === "主約壽險" ? "EEF2FF" : (idx % 2 === 1 ? "F8FAFC" : "FFFFFF");
+          tableRows.push([
+            { text: r.name, options: { fill: bg, bold: r.category === "主約壽險", color: "1E293B" } },
+            { text: r.code, options: { fill: bg, align: "center", bold: true, color: "334155" } },
+            { text: r.amountLabel, options: { fill: bg, align: "right" } },
+            { text: r.term, options: { fill: bg, align: "center" } },
+            { text: fmtMoney(r.annual), options: { fill: bg, align: "right" } },
+            { text: `${r.discPct + r.highPremPct}%`, options: { fill: bg, align: "center" } },
+            { text: fmtMoney(r.discounted), options: { fill: bg, align: "right", bold: true, color: "1E1B4B" } }
+          ]);
+        });
+        slide.addTable(tableRows, {
+          x: 0.45, y: 0.96, w: 9.10, colW: [3.15, 0.85, 1.10, 0.80, 1.15, 0.80, 1.25],
+          fontFace, fontSize: rows.length > 10 ? 9.5 : 11, border: { pt: 0.5, color: "E2E8F0" }, valign: "middle"
+        });
+
+        const kpis = ["annual", "semi", "quarterly", "monthly"];
+        kpis.forEach((mk, idx) => {
+          const m = modes[mk];
+          const x = 0.45 + idx * 2.31;
+          const isAct = mk === "annual";
+          slide.addShape(pptx.ShapeType.roundRect, { x, y: 5.55, w: 2.18, h: 1.35, fill: { color: isAct ? "1E1B4B" : "FFFFFF" }, line: { color: isAct ? "1E1B4B" : "CBD5E1", width: 1 }, rectRadius: 0.12 });
+          slide.addText(m.label, { x: x + 0.12, y: 5.64, w: 1.2, h: 0.25, fontFace, fontSize: 11, bold: true, color: isAct ? "FCD34D" : "312E81" });
+          slide.addText(`原始 $${fmtMoney(m.origPer)}`, { x: x + 0.12, y: 5.90, w: 1.94, h: 0.22, fontFace, fontSize: 9.5, color: isAct ? "C7D2FE" : "64748B" });
+          slide.addText(`$${fmtMoney(m.discPer)}`, { x: x + 0.12, y: 6.14, w: 1.94, h: 0.38, fontFace, fontSize: 18, bold: true, color: isAct ? "FFFFFF" : "0F172A" });
+          const foot = mk === "annual"
+            ? `優惠省 $${fmtMoney(Math.max(0, m.origPer - m.discPer))}`
+            : `年總繳 $${fmtMoney(m.discYear)}（多 $${fmtMoney(m.discExtra)}）`;
+          slide.addText(foot, { x: x + 0.12, y: 6.56, w: 1.94, h: 0.24, fontFace, fontSize: 9, color: mk === "annual" ? (isAct ? "A7F3D0" : "059669") : "E11D48", bold: mk !== "annual" });
+        });
+        slide.addText("※ 本表僅供保費試算參考，實際保費與承保內容以保險公司正式核保及條款為準。", { x: 0.45, y: 7.04, w: 9.1, h: 0.28, fontFace, fontSize: 9, color: "94A3B8" });
+
+        const fname = forKeynote ? `${clientName}_契約明細保費_Keynote用.pptx` : `${clientName}_契約明細保費.pptx`;
+        pptx.writeFile({ fileName: fname });
+        showToast(`已下載「${fname}」`);
+      } catch (err) {
+        showToast("匯出契約明細 PPTX 失敗：" + (err.message || err), true);
+      }
+    }
+
+    function parseRatesCsvText(csvText) {
+      const lines = String(csvText || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let count = 0;
+      lines.forEach((line, idx) => {
+        if (idx === 0 && /code|代號/i.test(line)) return;
+        const cols = line.split(",").map(c => c.trim().replace(/^["']|["']$/g, ""));
+        if (cols.length < 6) return;
+        const [code, term, sexOrOcc, age, base, rate] = cols;
+        const bNum = Number(base), rNum = Number(rate);
+        if (!code || !term || !sexOrOcc || !Number.isFinite(bNum) || !Number.isFinite(rNum) || bNum <= 0 || rNum <= 0) return;
+        const k = `${code.toUpperCase()}|${term}|${sexOrOcc}|${age}`;
+        dynamicRateTable[k] = { base: bNum, rate: rNum };
+        count++;
+      });
+      return count;
+    }
+
+    async function syncRatesToGitHub(reasonLabel) {
+      const cfg = getGhSyncConfig();
+      if (!cfg.repo || !cfg.token) return false;
+      const apiUrl = `https://api.github.com/repos/${cfg.repo}/contents/rates.json`;
+      try {
+        const getResp = await fetch(apiUrl, { headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json" } });
+        let sha = undefined;
+        if (getResp.ok) sha = (await getResp.json()).sha;
+        const payload = { updatedAt: new Date().toISOString(), rates: dynamicRateTable };
+        const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+        const putResp = await fetch(apiUrl, {
+          method: "PUT",
+          headers: { "Authorization": `Bearer ${cfg.token}`, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+          body: JSON.stringify({ message: `chore(admin): ${reasonLabel || "update rates.json"}`, content: b64, ...(sha ? { sha } : {}) })
+        });
+        if (putResp.ok) { showToast("已自動同步官方費率表 rates.json 至 GitHub！"); return true; }
+      } catch (e) {}
+      return false;
+    }
+
     const BUILTIN_PRODUCTS = [
       { code: "XWS5", name: "新平準終身壽險", category: "主約壽險", type: "number", unit: "萬元", step: 5, min: 5, max: 2000, hint: "身故／完全失能保額" },
       { code: "HKR5", name: "日安心住院醫療定額", category: "醫療", type: "number", unit: "元", step: 100, min: 100, max: 2000, hint: "30日內住院+看護+出院＝2倍" },
@@ -986,7 +1521,7 @@
         return {
           adminPasscode: String(parsed.adminPasscode || "0920301927"),
           aiProxyUrl: String(parsed.aiProxyUrl || ""),
-          options: Object.assign({ sumSurgery: true, adhCare: true, lifeDeath: true, globalMode: "sum" }, parsed.options || {}),
+          options: Object.assign({ sumSurgery: true, adhCare: true, lifeDeath: true, globalMode: "sum", enableContractFeature: false }, parsed.options || {}),
           customProducts: Array.isArray(parsed.customProducts) ? parsed.customProducts : []
         };
       } catch (e) {
@@ -1029,7 +1564,15 @@
       teamConfig.customProducts.forEach(cp => {
         riders[cp.code] = { enabled: false, amount: cp.defaultAmt || 1 };
       });
-      return { clientName: "Evans", clientAge: 50, riders, overrides: {}, customExtras: [], cancerNewText: "", waiver: { has: false, types: [], custom: "" } };
+      Object.keys(riders).forEach(k => {
+        const p = BUILTIN_PRODUCTS.find(x => x.code === k) || teamConfig.customProducts.find(x => x.code === k);
+        riders[k].term = getDefaultTermForProduct(p || { code: k, category: "醫療" });
+        riders[k].discPct = 1;
+        riders[k].highPremPct = 0;
+        riders[k].manualAnnual = null;
+        riders[k].manualBaseAmt = null;
+      });
+      return { clientName: "Evans", clientAge: 50, clientSex: "男", clientOccClass: 1, riders, overrides: {}, customExtras: [], cancerNewText: "", waiver: { has: false, types: [], custom: "" } };
     }
 
     let state = buildDefaultEvansState();
@@ -2267,6 +2810,121 @@
         top.appendChild(leftLabel);
         top.appendChild(rightCtrl);
         row.appendChild(top);
+
+        if (st.enabled && canSeeContractFeature()) {
+          ensureRiderMeta(prod.code, prod);
+          const premInfo = getEffectivePremium(prod);
+          const subBar = document.createElement("div");
+          subBar.className = "mt-2 pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]";
+
+          const leftMeta = document.createElement("div");
+          leftMeta.className = "flex items-center gap-1.5 flex-wrap";
+
+          // Term selector
+          const termSel = document.createElement("select");
+          termSel.className = "rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-stone-700";
+          termSel.title = "繳費年期";
+          const opts = [...getTermOptionsForProduct(prod)];
+          if (st.term && !opts.includes(st.term)) opts.unshift(st.term);
+          opts.forEach(t => {
+            const o = document.createElement("option");
+            o.value = t;
+            o.textContent = `年期:${t}`;
+            if (st.term === t) o.selected = true;
+            termSel.appendChild(o);
+          });
+          termSel.addEventListener("change", () => {
+            st.term = termSel.value;
+            st.manualAnnual = null;
+            st.manualBaseAmt = null;
+            buildRiderControls();
+            renderAll();
+          });
+          leftMeta.appendChild(termSel);
+
+          // Annual premium input (auto-filled if official rate exists, editable if manual)
+          const premWrap = document.createElement("label");
+          premWrap.className = "inline-flex items-center gap-1 text-stone-600";
+          premWrap.innerHTML = `<span>年繳$</span>`;
+          const premInp = document.createElement("input");
+          premInp.type = "number";
+          premInp.min = "0";
+          premInp.step = "1";
+          premInp.placeholder = "輸入保費";
+          premInp.value = premInfo && premInfo.annual > 0 ? premInfo.annual : "";
+          premInp.className = "w-20 rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-right font-semibold text-stone-900 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+          premInp.addEventListener("change", () => {
+            const v = Number(premInp.value);
+            if (Number.isFinite(v) && v > 0) {
+              st.manualAnnual = Math.round(v);
+              st.manualBaseAmt = Number(st.amount) || 1;
+            } else {
+              st.manualAnnual = null;
+              st.manualBaseAmt = null;
+            }
+            buildRiderControls();
+            renderAll();
+          });
+          premWrap.appendChild(premInp);
+          leftMeta.appendChild(premWrap);
+
+          // Source badge
+          const srcBadge = document.createElement("span");
+          if (premInfo && premInfo.source === "official") {
+            srcBadge.className = "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[10px]";
+            srcBadge.textContent = "官方費率";
+          } else if (premInfo && premInfo.source === "manual") {
+            srcBadge.className = "px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]";
+            srcBadge.textContent = "手動/建議書";
+          } else {
+            srcBadge.className = "px-1.5 py-0.5 rounded bg-stone-200/80 text-stone-500 font-medium text-[10px]";
+            srcBadge.textContent = "待填保費";
+          }
+          leftMeta.appendChild(srcBadge);
+
+          const rightMeta = document.createElement("div");
+          rightMeta.className = "flex items-center gap-1.5";
+          const discWrap = document.createElement("label");
+          discWrap.className = "inline-flex items-center gap-0.5 text-stone-500";
+          discWrap.innerHTML = `<span>優</span>`;
+          const discInp = document.createElement("input");
+          discInp.type = "number";
+          discInp.min = "0";
+          discInp.max = "20";
+          discInp.step = "0.5";
+          discInp.value = st.discPct ?? 1;
+          discInp.className = "w-11 rounded-md border border-stone-300 bg-white px-1 py-0.5 text-right text-stone-800 font-medium";
+          discInp.addEventListener("input", () => {
+            st.discPct = Math.max(0, Number(discInp.value) || 0);
+            renderAll();
+          });
+          discWrap.appendChild(discInp);
+          discWrap.appendChild(document.createTextNode("%"));
+          rightMeta.appendChild(discWrap);
+
+          const hpWrap = document.createElement("label");
+          hpWrap.className = "inline-flex items-center gap-0.5 text-stone-500";
+          hpWrap.innerHTML = `<span>高</span>`;
+          const hpInp = document.createElement("input");
+          hpInp.type = "number";
+          hpInp.min = "0";
+          hpInp.max = "20";
+          hpInp.step = "0.5";
+          hpInp.value = st.highPremPct ?? 0;
+          hpInp.className = "w-11 rounded-md border border-stone-300 bg-white px-1 py-0.5 text-right text-stone-800 font-medium";
+          hpInp.addEventListener("input", () => {
+            st.highPremPct = Math.max(0, Number(hpInp.value) || 0);
+            renderAll();
+          });
+          hpWrap.appendChild(hpInp);
+          hpWrap.appendChild(document.createTextNode("%"));
+          rightMeta.appendChild(hpWrap);
+
+          subBar.appendChild(leftMeta);
+          subBar.appendChild(rightMeta);
+          row.appendChild(subBar);
+        }
+
         container.appendChild(row);
       });
     }
@@ -2309,6 +2967,7 @@
         badge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 border border-stone-200";
         btnLabel.textContent = "管理員登入";
       }
+      syncContractFeatureVisibility();
       buildRiderControls();
     }
 
@@ -2358,6 +3017,7 @@
         wEl.setAttribute("font-size", wTxt.length > 22 ? "19" : wTxt.length > 14 ? "23" : "29");
       }
       renderMedicalStagesSvg(values);
+      renderContractPanel();
 
       const tbody = document.getElementById("breakdownBody");
       tbody.innerHTML = "";
@@ -3066,6 +3726,7 @@
     }
 
     function exportPptx(forKeynote = false) {
+      if (activeViewMode === "contract") { exportContractPptx(forKeynote); return; }
       if (activeViewMode === "medical") { exportMedicalStagesPptx(forKeynote); return; }
       if (typeof PptxGenJS === "undefined") {
         showToast("PPTX 匯出模組載入中，請稍候再試", true);
@@ -3197,6 +3858,10 @@
     }
 
     function exportPng() {
+      if (activeViewMode === "contract") {
+        showToast("契約明細頁建議使用「下載可編輯 PPTX / Keynote」或「複製契約明細文字」");
+        return;
+      }
       const svgEl = document.getElementById(activeViewMode === "medical" ? "medicalStagesSvg" : "doubleCrossSvg");
       const svgStr = new XMLSerializer().serializeToString(svgEl);
       const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
@@ -3301,6 +3966,10 @@
       if (cNewInp) cNewInp.value = state.cancerNewText || "";
       syncWaiverUI();
       document.getElementById("inputAge").value = state.clientAge;
+      const sexEl = document.getElementById("inputSex");
+      if (sexEl) sexEl.value = state.clientSex || "男";
+      const occEl = document.getElementById("inputOccClass");
+      if (occEl) occEl.value = String(state.clientOccClass || 1);
       document.getElementById("optSumSurgery").checked = !!teamConfig.options.sumSurgery;
       document.getElementById("optAdhCare").checked = !!teamConfig.options.adhCare;
       document.getElementById("optLifeDeath").checked = !!teamConfig.options.lifeDeath;
@@ -3314,6 +3983,7 @@
       document.getElementById("pCustomLogicText").value = sessionCustomLogicText;
       updateCustomLogicHint();
       updatePartnerRuleBadge();
+      syncContractFeatureVisibility();
     }
 
     function syncWaiverUI() {
@@ -3372,6 +4042,7 @@
     document.getElementById("inputAge").addEventListener("input", e => {
       const n = Number(e.target.value);
       state.clientAge = Number.isFinite(n) ? Math.max(0, n) : 0;
+      buildRiderControls();
       renderAll();
     });
 
@@ -3379,6 +4050,15 @@
     document.getElementById("optAdhCare").addEventListener("change", e => { teamConfig.options.adhCare = e.target.checked; sessionOptions.adhCare = e.target.checked; persistAdminDraft(); syncStaticInputs(); renderAll(); });
     document.getElementById("optLifeDeath").addEventListener("change", e => { teamConfig.options.lifeDeath = e.target.checked; sessionOptions.lifeDeath = e.target.checked; persistAdminDraft(); syncStaticInputs(); renderAll(); });
     document.getElementById("optGlobalMode").addEventListener("change", e => { teamConfig.options.globalMode = e.target.value; sessionOptions.globalMode = e.target.value; persistAdminDraft(); syncStaticInputs(); renderAll(); });
+    document.getElementById("optEnableContract")?.addEventListener("change", e => {
+      teamConfig.options.enableContractFeature = e.target.checked;
+      persistAdminDraft();
+      syncContractFeatureVisibility();
+      buildRiderControls();
+      renderAll();
+      showToast(e.target.checked ? "已開放「契約明細＆保費試算」給夥伴，正在同步團隊..." : "已切回僅管理員可見，正在同步團隊...");
+      syncProductsToGitHub(e.target.checked ? "enable contract feature for partners" : "hide contract feature from partners");
+    });
 
     // Partner temporary session-only rule toggles (never persisted to localStorage or teamConfig)
     document.getElementById("btnTogglePartnerRules").addEventListener("click", () => {
@@ -3724,22 +4404,107 @@
     // Exports
     function setActiveViewMode(mode) {
       activeViewMode = mode;
-      const isMed = mode === "medical";
-      document.getElementById("doubleCrossSvg").classList.toggle("hidden", isMed);
-      document.getElementById("medicalStagesSvg").classList.toggle("hidden", !isMed);
-      const bC = document.getElementById("btnViewCross");
-      const bM = document.getElementById("btnViewMedical");
-      if (isMed) {
-        bM.className = "px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition";
-        bC.className = "px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition";
-      } else {
-        bC.className = "px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition";
-        bM.className = "px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition";
-      }
+      document.getElementById("doubleCrossSvg").classList.toggle("hidden", mode !== "cross");
+      document.getElementById("medicalStagesSvg").classList.toggle("hidden", mode !== "medical");
+      const cPanel = document.getElementById("contractSummaryPanel");
+      if (cPanel) cPanel.classList.toggle("hidden", mode !== "contract");
+      const actCls = "px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition";
+      const idleCls = "px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition";
+      document.getElementById("btnViewCross").className = mode === "cross" ? actCls : idleCls;
+      document.getElementById("btnViewMedical").className = mode === "medical" ? actCls : idleCls;
+      const bCon = document.getElementById("btnViewContract");
+      if (bCon) bCon.className = `contract-feature-el ${canSeeContractFeature() ? "" : "hidden "}${mode === "contract" ? actCls : idleCls}`;
       renderAll();
     }
     document.getElementById("btnViewCross").addEventListener("click", () => setActiveViewMode("cross"));
     document.getElementById("btnViewMedical").addEventListener("click", () => setActiveViewMode("medical"));
+    document.getElementById("btnViewContract")?.addEventListener("click", () => setActiveViewMode("contract"));
+
+    // Wire Sex, Occupation Class, Payment Mode, Global Discount, Copy Contract Text, Rate Table Import
+    document.getElementById("inputSex")?.addEventListener("change", e => {
+      state.clientSex = e.target.value;
+      buildRiderControls();
+      renderAll();
+    });
+    document.getElementById("inputOccClass")?.addEventListener("change", e => {
+      state.clientOccClass = Number(e.target.value) || 1;
+      buildRiderControls();
+      renderAll();
+    });
+    document.querySelectorAll(".cs-paymode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activePayMode = btn.getAttribute("data-paymode") || "annual";
+        syncPayModeUI();
+        renderContractPanel();
+      });
+    });
+    document.querySelectorAll(".cs-alldisc-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const pct = Number(btn.getAttribute("data-alldisc")) || 0;
+        Object.keys(state.riders).forEach(k => { if (state.riders[k]) state.riders[k].discPct = pct; });
+        buildRiderControls();
+        renderAll();
+        showToast(`已套用全單優惠 ${pct}%`);
+      });
+    });
+    document.getElementById("btnCopyContractText")?.addEventListener("click", () => {
+      const { rows, modes } = computeContractSchedule();
+      const lines = [`【${(state.clientName || "客戶").trim()}（${state.clientSex || "男"}／${state.clientAge}歲／${state.clientOccClass || 1}類）契約明細與保費】`];
+      rows.forEach(r => lines.push(`• ${r.code} ${r.name}｜${r.amountLabel}｜${r.term}｜年繳 $${fmtMoney(r.annual)} → 優惠後 $${fmtMoney(r.discounted)}`));
+      lines.push(`— 年繳優惠合計：$${fmtMoney(modes.annual.discPer)}（原始 $${fmtMoney(modes.annual.origPer)}）`);
+      lines.push(`— 半年繳：$${fmtMoney(modes.semi.discPer)}（年繳合計 $${fmtMoney(modes.semi.discYear)}，多 $${fmtMoney(modes.semi.discExtra)}）`);
+      lines.push(`— 季繳：$${fmtMoney(modes.quarterly.discPer)}（年繳合計 $${fmtMoney(modes.quarterly.discYear)}，多 $${fmtMoney(modes.quarterly.discExtra)}）`);
+      lines.push(`— 月繳：$${fmtMoney(modes.monthly.discPer)}（年繳合計 $${fmtMoney(modes.monthly.discYear)}，多 $${fmtMoney(modes.monthly.discExtra)}）`);
+      const txt = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("已複製契約明細與保費至剪貼簿")).catch(() => fallbackCopy(txt));
+      } else { fallbackCopy(txt); }
+    });
+    document.getElementById("btnDownloadRateTpl")?.addEventListener("click", () => {
+      const csv = "code,term,sexOrOcc,age,baseAmount,annualRate\nXWS5,20年,男,50,10,5430\nHKR5,90歲,男,50,1000,16110\nHSV3,1年,男,50,1,22480\nADG,1年,1類,50,200,2460\n";
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "fubon_rates_template.csv";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("已下載官方費率 CSV 範本");
+    });
+    document.getElementById("btnExportRatesJson")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ updatedAt: new Date().toISOString(), rates: dynamicRateTable }, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "rates.json";
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast("已匯出 rates.json");
+    });
+    document.getElementById("inputRateTableFile")?.addEventListener("change", e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          let added = 0;
+          if (f.name.toLowerCase().endsWith(".json")) {
+            const j = JSON.parse(reader.result);
+            const map = j.rates || j;
+            Object.entries(map).forEach(([k, v]) => {
+              if (v && Number(v.base) > 0 && Number(v.rate) > 0) { dynamicRateTable[k] = { base: Number(v.base), rate: Number(v.rate) }; added++; }
+            });
+          } else {
+            added = parseRatesCsvText(reader.result);
+          }
+          if (added <= 0) throw new Error("未解析到有效費率資料");
+          try { localStorage.setItem("fubon_dc_rates_v1", JSON.stringify(dynamicRateTable)); } catch (err) {}
+          updateRateBadge();
+          buildRiderControls();
+          renderAll();
+          showToast(`已成功匯入 ${added} 筆官方費率！`);
+          syncRatesToGitHub(`import ${added} official rates`);
+        } catch (err) {
+          showToast("費率檔匯入失敗：" + (err.message || err), true);
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
 
     document.getElementById("btnExportPptx").addEventListener("click", () => exportPptx(false));
     document.getElementById("btnExportKeynote").addEventListener("click", () => exportPptx(true));
@@ -3914,9 +4679,10 @@ ${JSON.stringify(knownList)}
 請嚴格只回傳一個 JSON 區塊（用 \`\`\`json ... \`\`\` 包起來），格式如下：
 {
   "clientName": "王小明",
+  "clientSex": "男",
   "clientAge": 35,
   "matchedProducts": [
-    { "code": "HKR5", "amount": 1000 }
+    { "code": "HKR5", "amount": 1000, "term": "90歲", "annualPremium": 16110 }
   ],
   "unlistedProducts": [
     {
@@ -3926,6 +4692,8 @@ ${JSON.stringify(knownList)}
       "unit": "元",
       "baseAmount": 1000,
       "amount": 1000,
+      "term": "20年",
+      "annualPremium": 0,
       "min": 500,
       "max": 3000,
       "step": 500,
@@ -3963,6 +4731,9 @@ ${JSON.stringify(knownList)}
           if (parsed.clientName && (!uploadAppendMode || !state.clientName)) {
             state.clientName = String(parsed.clientName).trim();
           }
+          if (parsed.clientSex === "男" || parsed.clientSex === "女") {
+            if (!uploadAppendMode || i === 0) state.clientSex = parsed.clientSex;
+          }
           if (parsed.clientAge !== null && parsed.clientAge !== undefined && Number.isFinite(Number(parsed.clientAge))) {
             if (!uploadAppendMode || i === 0) state.clientAge = Math.max(0, Number(parsed.clientAge));
           }
@@ -3976,6 +4747,11 @@ ${JSON.stringify(knownList)}
               } else {
                 state.riders[code].enabled = true;
                 state.riders[code].amount = addAmt;
+              }
+              if (m.term) state.riders[code].term = String(m.term).trim();
+              if (Number(m.annualPremium) > 0) {
+                state.riders[code].manualAnnual = Math.round(Number(m.annualPremium));
+                state.riders[code].manualBaseAmt = Number(state.riders[code].amount) || 1;
               }
               totalMatched++;
               fileItemCount++;
@@ -4027,7 +4803,15 @@ ${JSON.stringify(knownList)}
                 rules: u.rules || {}
               };
               sessionAiProducts.push(prod);
-              state.riders[code] = { enabled: true, amount: Number(u.amount) || 1 };
+              state.riders[code] = {
+                enabled: true,
+                amount: Number(u.amount) || 1,
+                term: u.term ? String(u.term).trim() : getDefaultTermForProduct(prod),
+                discPct: 1,
+                highPremPct: 0,
+                manualAnnual: Number(u.annualPremium) > 0 ? Math.round(Number(u.annualPremium)) : null,
+                manualBaseAmt: Number(u.amount) || 1
+              };
             }
             totalUnlisted++;
             fileItemCount++;
@@ -4158,6 +4942,24 @@ ${JSON.stringify(knownList)}
       el.textContent = `新商品更新至：${fmt}${note}`;
     }
 
+    try {
+      const savedRates = localStorage.getItem("fubon_dc_rates_v1");
+      if (savedRates) Object.assign(dynamicRateTable, JSON.parse(savedRates));
+    } catch (e) {}
+    updateRateBadge();
+    if (location.protocol === "http:" || location.protocol === "https:") {
+      const ghM = location.hostname.match(/^([^.]+)\.github\.io$/i);
+      const rSeg = location.pathname.split("/").filter(Boolean)[0] || "";
+      const rUrl = (ghM && rSeg) ? `https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}` : `./rates.json?t=${Date.now()}`;
+      fetch(rUrl).then(r => r.ok ? r.json() : null).then(j => {
+        if (j && j.rates && typeof j.rates === "object") {
+          Object.assign(dynamicRateTable, j.rates);
+          updateRateBadge();
+          buildRiderControls();
+          renderAll();
+        }
+      }).catch(() => {});
+    }
     updateAdminSyncBadge();
     // When hosted on a web domain (e.g. GitHub Pages), auto-sync products.json
     // Prefer raw.githubusercontent.com so GitHub Actions bot commits appear immediately without waiting for Pages rebuild
