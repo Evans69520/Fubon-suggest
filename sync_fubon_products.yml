@@ -1,0 +1,39 @@
+name: 每日自動抓取新商品
+
+on:
+  schedule:
+    # 每天 台灣時間 08:00 (UTC 00:00)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests beautifulsoup4 pypdf google-genai
+
+      - name: Run Fubon product scraper
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/fetch_fubon_products.py
+
+      - name: Commit updated products.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add products.json
+          git diff --staged --quiet || git commit -m "chore: daily sync products.json"
+          git pull --rebase
+          git push
