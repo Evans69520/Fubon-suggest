@@ -1,0 +1,6 @@
+# 絕不上傳含個人資訊或內部浮水印之原始費率 PDF 與金鑰
+.env
+rate_pdfs/
+__pycache__/
+*.pyc
+.DS_Store

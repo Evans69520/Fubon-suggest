@@ -1050,12 +1050,12 @@
     // 1B. OFFICIAL RATE TABLE ENGINE & CONTRACT SCHEDULE (Zero-Guessing Policy)
     // =========================================================================
     const PRODUCT_TERM_OPTIONS = {
-      XWS5: ["20年", "15年", "10年"],
+      XWS5: ["20年"],
       HKR5: ["90歲"],
       HSV:  ["1年"],
       SJR1: ["90歲"],
       CWR3: ["20年", "15年", "10年", "95歲"],
-      PCC5: ["95歲", "20年"],
+      PCC5: ["95歲"],
       SDL:  ["20年", "15年", "10年"],
       ADG:  ["1年"],
       ADH:  ["1年"],
@@ -4952,6 +4952,13 @@ ${JSON.stringify(knownList)}
       const rSeg = location.pathname.split("/").filter(Boolean)[0] || "";
       const rUrl = (ghM && rSeg) ? `https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}` : `./rates.json?t=${Date.now()}`;
       fetch(rUrl).then(r => r.ok ? r.json() : null).then(j => {
+        if (j && j.meta && typeof j.meta === "object") {
+          Object.entries(j.meta).forEach(([c, info]) => {
+            if (info && info.verified && Array.isArray(info.terms) && info.terms.length) {
+              PRODUCT_TERM_OPTIONS[c] = info.terms;
+            }
+          });
+        }
         if (j && j.rates && typeof j.rates === "object") {
           Object.assign(dynamicRateTable, j.rates);
           updateRateBadge();
