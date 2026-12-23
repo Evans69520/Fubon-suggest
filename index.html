@@ -199,13 +199,24 @@
           </div>
         </div>
 
+        <!-- Category Quick-Filter Chips -->
+        <div id="productCatFilters" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-cat="ALL" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-white shadow-xs transition">全部</button>
+          <button type="button" data-cat="醫療" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">醫療</button>
+          <button type="button" data-cat="防癌" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">防癌</button>
+          <button type="button" data-cat="重傷" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">重傷</button>
+          <button type="button" data-cat="長照" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">長照</button>
+          <button type="button" data-cat="意外" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">意外</button>
+          <button type="button" data-cat="主約壽險" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">主約壽險</button>
+        </div>
+
         <!-- Search & Quick Add Product Box -->
         <div class="relative">
           <input id="inputProductSearch" type="text" autocomplete="off"
-            placeholder="輸入商品代號或名稱加入（例：HKR5、HSV、骨力勇...）"
+            placeholder="輸入商品代號或名稱，或點上方分類快速挑選..."
             class="w-full rounded-xl border border-stone-300 bg-stone-50/70 px-3 py-2 text-sm text-stone-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <div id="productSearchDropdown"
-            class="hidden absolute left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-stone-200 bg-white shadow-lg z-20 divide-y divide-stone-100">
+            class="hidden absolute left-0 right-0 mt-1 max-h-72 overflow-y-auto rounded-xl border border-stone-200 bg-white shadow-lg z-20 divide-y divide-stone-100">
           </div>
         </div>
 
@@ -742,6 +753,7 @@
               <option value="醫療">醫療</option>
               <option value="防癌">防癌</option>
               <option value="重傷">重傷</option>
+              <option value="長照">長照</option>
               <option value="意外">意外</option>
               <option value="主約壽險">主約壽險</option>
             </select>
@@ -2488,21 +2500,30 @@
       showToast("已匯出 products.json（上傳至網站目錄即可同步全團隊）");
     }
 
-    function renderProductSearchDropdown(queryText) {
+    let activeSearchCat = "ALL";
+
+    function renderProductSearchDropdown(queryText, forceOpen = false) {
       const dd = document.getElementById("productSearchDropdown");
       if (!dd) return;
       const q = (queryText || "").trim().toLowerCase();
-      if (!q) {
+      if (!q && !forceOpen && activeSearchCat === "ALL") {
         dd.classList.add("hidden");
         dd.innerHTML = "";
         return;
       }
       const matches = getAllProducts().filter(p => {
-        const hay = `${p.code} ${p.name} ${p.hint || ""}`.toLowerCase();
+        if (activeSearchCat !== "ALL" && (p.category || "") !== activeSearchCat) return false;
+        if (!q) return true;
+        const hay = `${p.code} ${p.name} ${p.hint || ""} ${p.category || ""}`.toLowerCase();
         return hay.includes(q);
       });
       dd.innerHTML = "";
       if (matches.length === 0) {
+        if (!q) {
+          dd.innerHTML = `<div class="px-3 py-3 text-xs text-stone-400 text-center">目前「${activeSearchCat}」分類尚未有已上架商品</div>`;
+          dd.classList.remove("hidden");
+          return;
+        }
         const aiBtn = document.createElement("button");
         aiBtn.type = "button";
         aiBtn.className = "w-full text-left px-3 py-2.5 bg-sky-50/80 hover:bg-sky-100 transition flex items-center justify-between gap-2";
@@ -2522,7 +2543,7 @@
         dd.classList.remove("hidden");
         return;
       }
-      matches.slice(0, 12).forEach(prod => {
+      matches.slice(0, 40).forEach(prod => {
         const already = !!(state.riders[prod.code] && state.riders[prod.code].enabled);
         const btn = document.createElement("button");
         btn.type = "button";
@@ -4231,8 +4252,25 @@
     });
 
     const prodSearchEl = document.getElementById("inputProductSearch");
-    prodSearchEl.addEventListener("input", e => renderProductSearchDropdown(e.target.value));
-    prodSearchEl.addEventListener("focus", e => { if (e.target.value.trim()) renderProductSearchDropdown(e.target.value); });
+    prodSearchEl.addEventListener("input", e => renderProductSearchDropdown(e.target.value, activeSearchCat !== "ALL"));
+    prodSearchEl.addEventListener("focus", e => {
+      if (e.target.value.trim() || activeSearchCat !== "ALL") renderProductSearchDropdown(e.target.value, true);
+    });
+    document.querySelectorAll("#productCatFilters .cat-chip").forEach(chip => {
+      chip.addEventListener("mousedown", e => {
+        e.preventDefault();
+        const cat = chip.getAttribute("data-cat") || "ALL";
+        activeSearchCat = cat;
+        document.querySelectorAll("#productCatFilters .cat-chip").forEach(c => {
+          const isAct = c.getAttribute("data-cat") === activeSearchCat;
+          c.className = isAct
+            ? "cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-white shadow-xs transition"
+            : "cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition";
+        });
+        prodSearchEl.focus();
+        renderProductSearchDropdown(prodSearchEl.value, true);
+      });
+    });
     prodSearchEl.addEventListener("blur", () => {
       setTimeout(() => document.getElementById("productSearchDropdown").classList.add("hidden"), 150);
     });
