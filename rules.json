@@ -1,0 +1,4074 @@
+{
+  "updatedAt": "2026-12-25T07:41:17+08:00",
+  "rules": {
+    "SDL": {
+      "code": "SDL",
+      "name": "富邦人壽溢卡安心重大傷病一年定期健康保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 200,
+        "notes": "累計本險種最高保額200萬元(以萬元為單位)。投保保額＞50萬元時，保額須≦當件主約保額換算附約可附加之額度。同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約險種限制",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於終身型主約(不含『全民健康保險重大傷病範圍給付商品』及『投資型商品』)",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保保額＞50萬元",
+          "thresholdAmount": 50,
+          "requirement": "保額須≦當件主約保額換算附約可附加之額度",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "被保險人限制",
+          "thresholdAmount": null,
+          "requirement": "本商品限主契約被保險人附加",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加時機",
+          "thresholdAmount": null,
+          "requirement": "本商品限新契約投保時附加",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "本商品僅承保標準體費率",
+        "繳費年期同保險年期（1年期）",
+        "應備文件：1.個人健康險及傷害險之費率可能調整告知書 2.保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【壽險部份】、【健康險部份】及【全民健康保險重大傷病範圍給付商品部份】告知事項",
+        "同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元"
+      ],
+      "updatedAt": "2026-12-24T15:47:45+08:00"
+    },
+    "XWS5": {
+      "code": "XWS5",
+      "name": "富邦人壽新平準終身壽險",
+      "isRider": false,
+      "terms": [],
+      "ageRange": {
+        "min": null,
+        "max": null,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": null,
+        "max": null,
+        "notes": "高保額折扣：無"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "首期繳費方式：金融機構轉帳、一般信用卡、匯款",
+        "續期繳費方式：金融機構轉帳、一般信用卡、自行繳費",
+        "保費折扣：首期匯款、金融機構轉帳、富邦信用卡、自行繳費享總應收保費 1% 折扣",
+        "員工轉帳件享主約應收保費 3% 折扣（不可同時享有集體彙繳折扣或轉帳折扣）",
+        "集體彙繳件享主約應收保費 2% 折扣",
+        "主約保費之折扣上限：主約應收保費之 3%"
+      ],
+      "updatedAt": "2026-12-24T15:47:56+08:00"
+    },
+    "HKR5": {
+      "code": "HKR5",
+      "name": "富邦人壽日安心住院醫療定額健康保險附約",
+      "isRider": true,
+      "terms": [
+        "90歲屆滿"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": 90
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 100,
+        "max": 2000,
+        "notes": "最低保額100元，以百元為單位。累計『富邦人壽日安心住院醫療定額健康保險附約』各險種代號最高保額：職業類別第1~3類≦2,000元，第4~6類≦1,500元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "本人、配偶投保",
+          "thresholdAmount": null,
+          "requirement": "保險年期不得超過主契約保險年期",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "以子女身份投保",
+          "thresholdAmount": null,
+          "requirement": "須附加於終身型主約",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約為投資型保單",
+          "thresholdAmount": null,
+          "requirement": "不可附加於投資型主約",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "所有主約附加",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：本人及配偶為0歲～65歲；子女為0歲～未滿23足歲",
+        "應備文件：保險契約審閱期間確認聲明書，要保書健康告知應填寫【壽險部份】及【健康險部份】告知事項",
+        "投保醫療險附約需依累計壽險保額對應可投保之累計最高住院醫療險日額",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，含同業醫療險之累計最高住院醫療日額為15,000元",
+        "依職業分類表，壽險或傷害險不承保之職業，本險種亦不予附加",
+        "核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等"
+      ],
+      "updatedAt": "2026-12-24T15:48:14+08:00"
+    },
+    "ADG": {
+      "code": "ADG",
+      "name": "富邦人壽享安寶意外傷害暨兒童傷害失能保險附約",
+      "isRider": true,
+      "terms": [
+        1
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 1,
+        "max": 2000,
+        "notes": "非特定主約最低保額30萬元；特定主約主契約被保險人年/半年/季繳限1萬元、月繳限2萬元(15-70歲限1萬元)，眷屬被保險人最低30萬元。累計本險種最高保額：0歲~未滿15足歲最高200萬元；15足歲~60歲主約最高2,000萬元、眷屬最高500萬元且不得大於主約換算附約可附加額度之5倍；61歲~70歲最高600萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約險種限制",
+          "thresholdAmount": null,
+          "requirement": "不得附加於傷害險主約，但AHN、AHN1、AHN2、AIL、AIO、AJA、AJA1、AJB、AJC、AJC1、AJD、AJE、AJF、AJH、AJI、AJL除外",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "未滿 15 足歲被保險人",
+          "thresholdAmount": null,
+          "requirement": "須於本公司或產、壽險同業有投保具有喪葬費用保險金商品，始得投保 ADG",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：主契約被保險人0~70歲、配偶0~70歲、子女0~20歲",
+        "未滿15足歲同一被保險人投保傷害險累計最高總保額500萬元，壽險及傷害險累計最高總保額2,000萬元",
+        "15足歲以上同一被保險人投保傷害險累計最高總保額2,000萬元",
+        "若要附加TMR，須同時投保ADG"
+      ],
+      "updatedAt": "2026-12-24T15:53:42+08:00"
+    },
+    "ADH": {
+      "code": "ADH",
+      "name": "富邦人壽骨力勇意外骨折傷害保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 200,
+        "notes": "最低保額10萬元；累計本險種最高保額200萬元(以萬元為單位)且當件保額不得大於主約保額5倍；15足歲以上同一被保險人投保傷害險，累計本公司最高總保額為2,000萬元；各型傷害險累計最高總保額詳附表。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保附約",
+          "thresholdAmount": null,
+          "requirement": "當件保額不得大於主約保額5倍；投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "應填寫【壽險部份】及【傷害險部份】告知事項。",
+        "核保得依個案需要，請保戶配合提供相關之檢查報告或病歷資料等。",
+        "依職業分類表，傷害險不承保之職業，本附約亦不予承保。",
+        "未滿15足歲被保險人須於本公司或產、壽險同業有投保具有喪葬費用保險金商品，始得投保本商品。"
+      ],
+      "updatedAt": "2026-12-24T15:53:52+08:00"
+    },
+    "ADM": {
+      "code": "ADM",
+      "name": "富邦人壽安鑫護意外傷害住院醫療保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 2000,
+        "notes": "以百元為單位；同一被保險人投保一年期附約型意外傷害住院醫療累計最高日額為2,000元；同一被保險人投保意外傷害住院醫療主約+意外傷害住院醫療附約，其醫療日額累計最高為5,000元，且含同業意外傷害住院醫療日額最高為7,000元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：被保險人本人為0歲~70歲、配偶為0歲~70歲、子女為0歲~23歲。",
+        "應備文件：1.個人健康險及傷害險之費率可能調整告知書 2.保險契約審閱期間確認聲明書。",
+        "要保書健康告知範圍：應填寫【傷害險部份】告知事項。",
+        "依職業分類表，傷害險不承保之職業，本附約亦不予承保。",
+        "體檢規定：核保得依個案需要，請保戶配合提供相關之檢查報告或病歷資料等。"
+      ],
+      "updatedAt": "2026-12-24T15:54:05+08:00"
+    },
+    "ADN": {
+      "code": "ADN",
+      "name": "平安相守意外傷害失能保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 50,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 100,
+        "max": 300,
+        "notes": "以 10 萬元為單位；同一被保險人投保 ADN+AOR+211R+26R+11R，累計最高限額為 500 萬元"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約限制",
+          "thresholdAmount": null,
+          "requirement": "限附加於『富邦人壽憶心相守終身健康保險(LTP)』，投保時須同時符合主約投保規則及核保規定",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加對象",
+          "thresholdAmount": null,
+          "requirement": "本商品限主契約被保險人附加",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期為 1 年期，繳費年期同保險年期",
+        "投保年齡為 15 足歲~50 歲",
+        "依職業分類表，傷害險不承保之職業，本附約亦不予承保",
+        "要保書健康告知範圍應填寫【傷害保險】告知事項",
+        "同一被保險人投保 ADN+AOR+211R+26R+11R，累計最高限額為 500 萬元"
+      ],
+      "updatedAt": "2026-12-24T15:54:19+08:00"
+    },
+    "AJC1": {
+      "code": "AJC1",
+      "name": "富邦人壽新享平安終身保險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": 6,
+          "minAge": 16,
+          "maxAge": 70
+        },
+        {
+          "term": 20,
+          "minAge": 16,
+          "maxAge": 60
+        }
+      ],
+      "ageRange": {
+        "min": 16,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 500,
+        "notes": "最低保額30萬元；累計『富邦人壽享平安終身保險（AJC）』及『富邦人壽新享平安終身保險（AJC1）』≦ 500 萬元（以萬元為單位）；同一被保險人投保傷害險，累計最高保額為 2,000 萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1 倍』計算附約可附加額度；附加附約須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期：終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "通算保額係數：0",
+        "要保書健康告知範圍：應填寫【壽險部份】及【傷害險部份】告知事項",
+        "投保之職業類別限 1～4 類；依職業分類表中，壽險或傷害險不承保之職業，本險種亦不予承保",
+        "本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等"
+      ],
+      "updatedAt": "2026-12-24T15:54:28+08:00"
+    },
+    "AJI": {
+      "code": "AJI",
+      "name": "富邦人壽安康如意終身保險",
+      "isRider": false,
+      "terms": [
+        {
+          "durationYears": null,
+          "payYears": 6,
+          "ageRange": {
+            "min": 16,
+            "max": 70
+          }
+        },
+        {
+          "durationYears": null,
+          "payYears": 20,
+          "ageRange": {
+            "min": 16,
+            "max": 60
+          }
+        }
+      ],
+      "ageRange": {
+        "min": 16,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 500,
+        "notes": "累計本險種最高保額500萬元(以萬元為單位)。同一被保險人投保傷害險，累計最高保額為2,000萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期：終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "同一被保險人投保意外傷害住院醫療主約+意外傷害住院醫療附約，其醫療日額累計最高為5,000元，且含同業意外傷害住院醫療日額最高為7,000元",
+        "通算保額係數：0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等",
+        "職業類別限制：限1～4類；依職業分類表中，壽險或傷害險不承保之職業，本險種亦不予承保",
+        "換算意外傷害住院醫療保險金日額時，每萬元保額以日額10元計"
+      ],
+      "updatedAt": "2026-12-24T15:54:34+08:00"
+    },
+    "AJJ": {
+      "code": "AJJ",
+      "name": "富邦人壽樂齡滿溢保險",
+      "isRider": false,
+      "terms": [
+        "3年期",
+        "6年期",
+        "10年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 61,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 100,
+        "notes": "最低保額50萬元，累計本險種最高保額100萬元（以萬元為單位）。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "投保本商品",
+          "thresholdAmount": null,
+          "requirement": "本商品不可附加附約",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "保險年期：90歲屆滿",
+        "繳費年期與投保年齡：3年期及6年期為71歲~80歲；10年期為66歲~80歲；20年期為61歲~70歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "職業類別限制：限1~4類，壽險或傷害險不承保之職業不予承保",
+        "體檢規定：不計入壽險體檢額度，核保得依個案需要要求體檢或提供檢查報告/病歷",
+        "同一被保險人投保傷害險累計最高保額2,000萬元（本險種於各型傷害險累計總保額以保額1倍計，上限500萬元）",
+        "換算意外傷害住院醫療保險金日額時，每萬元保額以日額20元（0.2%）計",
+        "同一被保險人意外傷害住院醫療日額累計：本公司最高5,000元，含同業最高7,000元",
+        "要保書應備文件：富邦人壽意外傷害型保險要保書、保險契約審閱期間確認聲明書，健康告知填寫【傷害險】告知事項"
+      ],
+      "updatedAt": "2026-12-24T15:54:48+08:00"
+    },
+    "AJK": {
+      "code": "AJK",
+      "name": "富邦人壽溢起馬拉松傷害保險",
+      "isRider": false,
+      "terms": [
+        10
+      ],
+      "ageRange": {
+        "min": 18,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 100,
+        "notes": "累計本險種最高保額100萬元(以萬元為單位)；同一被保險人投保傷害險，累計最高保額為2,000萬元；各型傷害險累計最高總保額請詳附表。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "要保人與被保險人須為同一人",
+        "繳別僅限年繳",
+        "本商品不可附加附約",
+        "職業類別限1~4類",
+        "限使用『富邦人壽意外傷害型保險要保書（步數／公里數記錄型商品適用）』及保險契約審閱期間確認聲明書",
+        "為便於客戶接收APP下載邀請函及公里數上傳相關提醒與通知，請務必於要保書填寫被保險人行動電話"
+      ],
+      "updatedAt": "2026-12-24T15:55:00+08:00"
+    },
+    "ALA": {
+      "code": "ALA",
+      "name": "富邦人壽保幼平安傷害保險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": "至15歲屆滿",
+          "premiumTerms": [
+            "同保險年期"
+          ]
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 15,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1
+      ],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 69,
+        "notes": "最低保額30萬元(未滿15足歲被保險人喪葬費用保險金缺口低於30萬元者，限投保缺口額度，但最低為1萬元)；累計本險種最高保額69萬元(以元為單位)；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元；未滿15足歲被保險人累計喪葬費用保險金額(含本公司及同業)超過遺產及贈與稅法第十七條有關遺產稅喪葬費扣除額之一半(註:113年為69萬元)，本險種不予承保。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "本商品不可附加附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加附約",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳",
+        "投保之職業類別限 1 類",
+        "喪葬費用保險金係數：1",
+        "本商品不可附加附約"
+      ],
+      "updatedAt": "2026-12-24T15:55:06+08:00"
+    },
+    "CIA": {
+      "code": "CIA",
+      "name": "富邦人壽豪愛守護防癌終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": 10,
+          "policyPeriod": null,
+          "minAge": 0,
+          "maxAge": 65
+        },
+        {
+          "paymentPeriod": 20,
+          "policyPeriod": null,
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "paymentPeriod": 30,
+          "policyPeriod": null,
+          "minAge": 0,
+          "maxAge": 45
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 500,
+        "notes": "以萬元為單位；累計本險種最高保額500萬元；同一被保險人投保『富邦人壽豪愛守護防癌終身健康保險(CIA)』及其他保額型癌症險，累計最高保額為500萬元"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "投保本險種",
+          "thresholdAmount": null,
+          "requirement": "不得附加『防癌險附約』",
+          "severity": "warn"
+        },
+        {
+          "type": "rider_calculation",
+          "condition": "投保本險種附加附約",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "【男性專屬商品】本商品為男性專屬商品，被保險人限男性投保",
+        "保險年期：終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "通算保額係數：0",
+        "體檢規定：本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等"
+      ],
+      "updatedAt": "2026-12-24T15:55:12+08:00"
+    },
+    "CIB": {
+      "code": "CIB",
+      "name": "富邦人壽真馨守護防癌終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "10年期",
+          "insurancePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 65
+        },
+        {
+          "paymentPeriod": "20年期",
+          "insurancePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "paymentPeriod": "30年期",
+          "insurancePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 45
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 500,
+        "notes": "最低保額50萬元；累計本險種最高保額500萬元(以萬元為單位)。同一被保險人投保本險及其他保額型癌症險，累計最高保額為500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "投保本險種",
+          "thresholdAmount": null,
+          "requirement": "不得附加『防癌險附約』",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_quota",
+          "condition": "投保本險種附加附約",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "【女性專屬商品】本商品為女性專屬商品，被保險人限女性投保",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "通算保額係數：0",
+        "體檢規定：本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等",
+        "要保書及應備文件：1.可使用『富邦人壽不分紅人壽保險要保書』，僅投保主約亦可使用『富邦人壽不分紅人壽保險要保書(業務版_簡式)』；2.保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項"
+      ],
+      "updatedAt": "2026-12-24T15:55:20+08:00"
+    },
+    "CLQ": {
+      "code": "CLQ",
+      "name": "富邦人壽樂齡增福防癌定期健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期",
+        "15年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 55,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 100,
+        "notes": "累計本險種最高保額100萬元(以萬元為單位)。同一被保險人投保本險及其他保額型癌症險，累計最高保額為500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "投保年齡依年期區分：10年期為55歲~80歲；15年期為55歲~75歲；20年期為55歲~70歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "本商品不可附加附約",
+        "通算保額係數為0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等",
+        "限使用『富邦人壽不分紅人壽保險要保書(步數記錄型商品適用)』及保險契約審閱期間確認聲明書",
+        "投保本商品為便於客戶接收APP下載邀請函及步數上傳相關提醒與通知，請務必於要保書填寫被保險人行動電話"
+      ],
+      "updatedAt": "2026-12-24T15:55:35+08:00"
+    },
+    "CLW": {
+      "code": "CLW",
+      "name": "富邦人壽精準保護防癌定期健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": 10,
+          "payTerm": 10
+        }
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 1,
+        "notes": "限投保 1 單位"
+      },
+      "pairingRules": [
+        {
+          "type": "conflict_exclusion",
+          "condition": "同一被保險人已投保CLO、CLS、CMR、CNR、CLUA/CLUB",
+          "thresholdAmount": null,
+          "requirement": "不可再投保本商品",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "繳別僅限年繳",
+        "限投保 1 單位",
+        "本商品不可附加附約",
+        "本商品同一被保險人限投保一張",
+        "同一被保險人已投保CLO、CLS、CMR、CNR、CLUA/CLUB時，不可再投保本商品"
+      ],
+      "updatedAt": "2026-12-24T15:55:45+08:00"
+    },
+    "CMR": {
+      "code": "CMR",
+      "name": "富邦人壽愛精準防癌定期健康保險附約",
+      "isRider": true,
+      "terms": [
+        {
+          "coverageYears": 10,
+          "paymentYears": 10
+        }
+      ],
+      "ageRange": {
+        "min": 30,
+        "max": 61,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 60,
+        "notes": "以 10 萬元為單位"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加對象及搭售規定",
+          "thresholdAmount": null,
+          "requirement": "限主被保險人及其配偶附加，且須與任一指定搭售商品同時投保於同一保單。主被保險人搭售主約：SDG、SDH、SDJ、SDF、SDM、SDN、SDO；搭售附約：CWR4、PCC5、HSV1/HSV2/HSV3、HSY1/HSY2",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "年期限制",
+          "thresholdAmount": null,
+          "requirement": "保險年期不得超過主約保險年期，續保時主約剩餘之保險期間已不足十年者，本商品不得續保",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "本商品同一被保險人限投保一張。",
+        "同一被保險人已投保以下商品時，則不可再投保本商品：(1) CLO (2) CLS (3) CLUA / CLUB (4) CLW。",
+        "應備文件：1.個人健康險及傷害險之費率可能調整告知書 2.保險契約審閱期間確認聲明書。",
+        "要保書健康告知範圍應填寫【人壽保險】及【健康保險】告知事項。"
+      ],
+      "updatedAt": "2026-12-25T07:26:05+08:00"
+    },
+    "CNR": {
+      "code": "CNR",
+      "name": "富邦人壽真愛安康防癌定期健康保險附約",
+      "isRider": true,
+      "terms": [
+        "10年期"
+      ],
+      "ageRange": {
+        "min": 30,
+        "max": 61,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 15,
+        "max": 15,
+        "notes": "單一保額"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加對象及搭售商品限制",
+          "thresholdAmount": null,
+          "requirement": "限主被保險人及其配偶附加，且須與指定任一搭售商品同時投保於同一保單：主約包含SDG、SDH、SDJ、SDF、SDM、SDN、SDO；附約包含CWR4、PCC5、HSV1/HSV2/HSV3、HSY1/HSY2。保險年期不得超過主約保險年期，續保時主約剩餘保險期間已不足十年者不得續保。",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "同一被保險人限投保一張。",
+        "同一被保險人已投保以下商品時，則不可再投保本商品：(1)富邦人壽精準守護防癌定期健康保險(CLO)、(2)富邦人壽好精準防癌定期保險(CLS)、(3)富邦人壽精準保護防癌定期健康保險(CLW)。",
+        "10年期保證續保，但續保時主約剩餘之保險期間已不足十年者，本商品不得續保。"
+      ],
+      "updatedAt": "2026-12-25T07:26:19+08:00"
+    },
+    "CWR3": {
+      "code": "CWR3",
+      "name": "富邦人壽愛鑫安防癌終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        10,
+        15,
+        20
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 5,
+        "notes": "同一被保險人投保單位型癌症險，累計最高單位應≦6 單位。同一被保險人投保日額型癌症險及單位型癌症險，累計最高日額為 8,000 元。單位型癌症險按癌症住院醫療保險金日額累計計算。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約附加限制",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於終身型主約(不含『癌症保險』、『投資型保險』及『萬能型保險』)。投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路",
+        "保險年期：終身",
+        "投保年齡：被保險人本人、配偶為 0 歲～70 歲；被保險人子女為 0 歲～20 歲",
+        "應備文件：保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "本附約（CWR4）癌症住院醫療日額每單位以 1,500 元計算"
+      ],
+      "updatedAt": "2026-12-25T07:28:37+08:00"
+    },
+    "CWR4": {
+      "code": "CWR4",
+      "name": "富邦人壽愛鑫安防癌終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        "10年期",
+        "15年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 5,
+        "notes": "最低投保單位1單位；累計本險種最高投保單位5單位。同一被保險人投保單位型癌症險，累計最高單位應≦6單位；日額型及單位型癌症險累計最高日額為8,000元（CWR4每單位以1,500元計算）。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約附加條件",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於終身型主約(不含『癌症保險』、『投資型保險』及『萬能型保險』)，且須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期為終身",
+        "投保年齡：被保險人本人、配偶為0歲～70歲；被保險人子女為0歲～20歲",
+        "銷售通路：全通路",
+        "應備文件：保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "體檢規定：核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等"
+      ],
+      "updatedAt": "2026-12-25T07:28:47+08:00"
+    },
+    "FBY": {
+      "code": "FBY",
+      "name": "富邦人壽永裕一生外幣利率變動型終身壽險",
+      "isRider": false,
+      "terms": [
+        "3年期"
+      ],
+      "ageRange": {
+        "min": 18,
+        "max": 77,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 10,
+        "max": 200,
+        "notes": "最低保額10萬美元；累計本險種最高保額：18歲~50歲為100萬美元、51歲~60歲為150萬美元、61歲以上為200萬美元（以千美元為單位）。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加同幣別外幣保險商品附約；以投保金額『1倍』計算附約可附加額度；須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期：終身",
+        "繳費年期：3年",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "通算保額係數：18歲~30歲為0.37、31歲~40歲為0.34、41歲~77歲為0（男女相同）",
+        "投保本商品務必於要保書填寫被保險人行動電話或E-MAIL以利接收健康檢測通知",
+        "填寫客戶適合度調查評估表時，購買目的須勾選【1~5】任一項及【6.海外醫療準備】，或於【其他】欄位說明購買目的"
+      ],
+      "updatedAt": "2026-12-25T07:28:55+08:00"
+    },
+    "FDC": {
+      "code": "FDC",
+      "name": "富邦人壽美好安心外幣重大傷病保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": "2年期",
+          "insuranceTerm": "20年期"
+        },
+        {
+          "paymentTerm": "6年期",
+          "insuranceTerm": "20年期"
+        },
+        {
+          "paymentTerm": "10年期",
+          "insuranceTerm": "25年期"
+        },
+        {
+          "paymentTerm": "15年期",
+          "insuranceTerm": "30年期"
+        },
+        {
+          "paymentTerm": "20年期",
+          "insuranceTerm": "35年期"
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "美元",
+        "min": 5000,
+        "max": 170000,
+        "notes": "最低保額5,000美元；累計本險種最高保額17萬美元(以千美元為單位)。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "本商品",
+          "thresholdAmount": null,
+          "requirement": "本商品不可附加附約",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "繳費年期/保險年期/投保年齡：2年期/20年期(0歲~60歲)、6年期/20年期(0歲~60歲)、10年期/25年期(0歲~60歲)、15年期/30年期(0歲~55歲)、20年期/35年期(0歲~50歲)",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元",
+        "未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:29:01+08:00"
+    },
+    "FDE": {
+      "code": "FDE",
+      "name": "富邦人壽美好順心外幣重大傷病終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        {
+          "period": "終身",
+          "paymentTerms": [
+            "20年"
+          ]
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 1.0,
+        "max": 10.0,
+        "notes": "累計本險種最高保額10萬美元(以千美元為單位)；投保保額>2萬美元時，投保保額≦當件主約保額(換算附約可附加之額度)；同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元(新臺幣)"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於同幣別外幣保險商品主約，並同時符合現行各主約投保規則及核保規定",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約保險年期",
+          "thresholdAmount": null,
+          "requirement": "主約保險年期不可小於本商品保險年期(100歲屆滿)",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加主約限制",
+          "thresholdAmount": null,
+          "requirement": "可附加本商品之主約請參照附表二（FAK1、FAS、FAX、FAZ、FBM、FBO、FBP、FBQ、FBT、FBX、FCEA、FCEB、FCF、PFA、PFC、PFD、PFE、PFF、PFG、PFH、PFI、PFK、PFO、PFU）",
+          "severity": "reject"
+        },
+        {
+          "type": "incompatible_riders",
+          "condition": "同一主約附加限制",
+          "thresholdAmount": null,
+          "requirement": "不可與「富邦人壽美優外幣重大疾病終身健康保險附約(甲型)（FDF）」附加於同一主約",
+          "severity": "reject"
+        },
+        {
+          "type": "insured_requirement",
+          "condition": "被保險人資格與張數",
+          "thresholdAmount": null,
+          "requirement": "本商品限主契約被保險人附加，且同一被保險人限投保一張",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "本商品僅承保標準體費率",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "新契約申請日115年01月01日～115年03月31日以美元保額換算新臺幣保額之匯率適用標準為『31』；如申請日逾前述期間者，則以最新公告之換算標準為主"
+      ],
+      "updatedAt": "2026-12-25T07:29:07+08:00"
+    },
+    "FDF": {
+      "code": "FDF",
+      "name": "富邦人壽美優外幣重大疾病終身健康保險附約(甲型)",
+      "isRider": true,
+      "terms": [
+        {
+          "term": 20,
+          "termUnit": "年期",
+          "ageMin": 0,
+          "ageMax": 65
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 1,
+        "max": 10,
+        "notes": "10萬美元(以千美元為單位)；投保保額>2萬美元時，投保保額≦當件主約保額(換算附約可附加之額度)；同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元，各型重大疾病險請詳附表一"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "僅可附加於同幣別外幣保險商品主約",
+          "thresholdAmount": null,
+          "requirement": "主約保險年期不可小於本商品保險年期(100歲屆滿)；可附加本商品之主約請參照附表二（FAK1、FAS、FAX、FAZ、FBM、FBO、FBP、FBQ、FBT、FBX、FCEA、FCEB、FCF、PFA、PFC、PFD、PFE、PFF、PFG、PFH、PFI、PFK、PFO、PFU）",
+          "severity": "reject"
+        },
+        {
+          "type": "exclusion",
+          "condition": "不可與「富邦人壽美好順心外幣重大傷病終身健康保險附約（FDE）」附加於同一主約",
+          "thresholdAmount": null,
+          "requirement": "不可與FDE附加於同一主約",
+          "severity": "reject"
+        },
+        {
+          "type": "relation_requirement",
+          "condition": "被保險人資格",
+          "thresholdAmount": null,
+          "requirement": "本商品限主契約被保險人附加，且同一被保險人限投保一張",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "保險年期：終身",
+        "本商品僅承保標準體費率",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "要保人填寫「以外幣收付之非投資型人身保險客戶適合度調查評估表」時，購買目的須勾選【6.海外醫療準備】或於【其他】欄位說明購買目的",
+        "新契約申請日115年01月01日～115年03月31日以美元保額換算新臺幣保額之匯率適用標準為『31』；如申請日逾前述期間者，則以最新公告之換算標準為主"
+      ],
+      "updatedAt": "2026-12-25T07:29:12+08:00"
+    },
+    "FDG": {
+      "code": "FDG",
+      "name": "富邦人壽美好真心外幣特定傷病終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 1,
+        "max": 10,
+        "notes": "累計本險種最高保額10萬美元(以千美元為單位)。投保保額>2萬美元時，投保保額≦當件主約保額(換算附約可附加之額度)。同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約商品限制",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於同幣別外幣保險商品主約(詳附表二：FAK1、FAS、FAX、FAZ、FBM、FBO、FBP、FBQ、FBT、FBX、FCEA、FCEB、FCF、PFA、PFC、PFD、PFE、PFF、PFG、PFH、PFI、PFK、PFO、PFU)，且主約保險年期不可小於本商品保險年期(100歲屆滿)。",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保保額大於2萬美元",
+          "thresholdAmount": 2,
+          "requirement": "投保保額≦當件主約保額(換算附約可附加之額度)。",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "被保險人限制",
+          "thresholdAmount": null,
+          "requirement": "限主契約被保險人附加，且同一被保險人限投保一張。",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "保險年期為終身(100歲屆滿)，繳費年期20年",
+        "本商品僅承保標準體費率",
+        "要保人填寫「以外幣收付之非投資型人身保險客戶適合度調查評估表」時，購買目的須勾選【6.海外醫療準備】或於【其他】欄位說明購買目的",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:29:24+08:00"
+    },
+    "FPG": {
+      "code": "FPG",
+      "name": "富邦人壽紅運心傳外幣分紅終身壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": "3年期",
+          "policyTerm": "終身"
+        },
+        {
+          "paymentTerm": "5年期",
+          "policyTerm": "終身"
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 76,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 2,
+        "max": 600,
+        "notes": "最低保額2萬美元；累計本險種最高保額：0歲~15歲為30萬美元(以千美元為單位)，16歲以上為600萬美元(以千美元為單位)；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "限使用『富邦人壽外幣(非投資型)分紅人壽保險要保書(業務版_簡式)【A 版】』",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "保單紅利給付方式：限選擇購買增額繳清保險金額",
+        "附加附約：本商品不可附加附約",
+        "繳別：年繳、半年繳、季繳、月繳"
+      ],
+      "updatedAt": "2026-12-25T07:29:33+08:00"
+    },
+    "FPI": {
+      "code": "FPI",
+      "name": "富邦人壽美富紅盛外幣分紅終身壽險",
+      "isRider": false,
+      "terms": [
+        8
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 76,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 2,
+        "max": 600,
+        "notes": "最低保額2萬美元。累計本險種最高保額：0歲~15歲為30萬美元(以千美元為單位)，16歲以上為600萬美元(以千美元為單位)。未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加同幣別外幣保險商品附約，惟不可附加豁免保費附約。以投保金額1倍計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "保單紅利給付方式：限選擇購買增額繳清保險金額",
+        "喪葬費用保險金係數：1",
+        "通算保額係數：0歲~30歲為0.19；31歲~40歲為0.11；41歲~76歲為0",
+        "體檢規定：投保年齡0歲~40歲依累計公司商品通算保額對照體檢項目表辦理；41歲以上累計本商品投保保額逾300萬美元時，評估是否需進行體檢及體檢項目"
+      ],
+      "updatedAt": "2026-12-25T07:29:47+08:00"
+    },
+    "HAC1": {
+      "code": "HAC1",
+      "name": "富邦人壽實在滿溢住院醫療終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "policyTerm": "95歲屆滿",
+          "paymentTerm": "10年期",
+          "minAge": 0,
+          "maxAge": 60
+        },
+        {
+          "policyTerm": "95歲屆滿",
+          "paymentTerm": "20年期",
+          "minAge": 0,
+          "maxAge": 50
+        },
+        {
+          "policyTerm": "95歲屆滿",
+          "paymentTerm": "30年期",
+          "minAge": 0,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 1,
+        "notes": "投保保額以1單位計算，累計最高保額為1單位，且HAC1、HAC2、HAC3、HAD1、HAD2、HAD3僅可擇一投保。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment_limit",
+          "condition": "主約為HAC1(計劃1)",
+          "thresholdAmount": 10,
+          "requirement": "附約可附加額度為10萬元，且須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        },
+        {
+          "type": "conflict_rule",
+          "condition": "已投保指定醫療險",
+          "thresholdAmount": null,
+          "requirement": "已投保『好實在住院醫療終身健康保險附約』系列商品、『金實在終身健康保險(HSH)』、『樂實在住院醫療終身健康保險(HAA1/HAA2/HAA3)』、『樂實足住院醫療健康保險(HAB1/HAB2/HAB3)』時，不可再投保本商品。",
+          "severity": "error"
+        },
+        {
+          "type": "mutual_exclusion",
+          "condition": "商品代號選擇",
+          "thresholdAmount": null,
+          "requirement": "HAC1、HAC2、HAC3、HAD1、HAD2、HAD3僅可擇一投保，同一被保險人限投保一張。",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "保險年期至95歲屆滿，實支實付保險金啟動日為保險年齡達75歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "同一被保險人限投保一張，且不計入本公司住院日額累計限額及實支實付住院醫療保險張數",
+        "通算保額係數為0",
+        "依職業分類表中，壽險或傷害險不承保之職業，本商品亦不予承保"
+      ],
+      "updatedAt": "2026-12-25T07:30:02+08:00"
+    },
+    "HIY1": {
+      "code": "HIY1",
+      "name": "富邦人壽金享福保本終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "payTerm": 20,
+          "insTerm": 999
+        }
+      ],
+      "ageRange": {
+        "min": 16,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 3000,
+        "notes": "最低保額：職業類別第1～5類為800元；第6類16～55歲為800元，56～60歲為500元。累計本險種最高保額(以百元為單位)：16～55歲第1～3類3,000元、第4～6類2,500元；56～60歲第1～3類2,000元、第4～6類1,500元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment_limit",
+          "condition": "限被保險人本人附加，且僅可附加指定附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加富邦人壽金享福住院醫療定額終身健康保險附約(HLR2)、富邦人壽金醫靠健康保險附約(HTA)，以住院醫療保險金日額的100倍計算附約可附加額度",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期：20年；保險年期：終身",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元",
+        "通算保額係數：0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要要求體檢或病歷資料",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保；經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:30:08+08:00"
+    },
+    "HIZ": {
+      "code": "HIZ",
+      "name": "富邦人壽喜轉健活終身健康保險",
+      "isRider": false,
+      "terms": [
+        10
+      ],
+      "ageRange": {
+        "min": 16,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 2000,
+        "notes": "以百元為單位，累計本險種最高保額2,000元"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "本商品不可附加附約",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "適用範圍：本商品係「功能性契約轉換」專用商品",
+        "保險年期為終身，繳費年期為10年",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為 8,000 元，且含同業醫療險之累計最高住院醫療日額為 15,000 元",
+        "通算保額係數：0",
+        "66歲(含)以上被保險人投保，須完成普通體檢及尿液常規，但核保得依個案需要請保戶配合完成其他體檢項目",
+        "本險種限承保標準體",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:30:21+08:00"
+    },
+    "HJA4": {
+      "code": "HJA4",
+      "name": "富邦人壽鍾愛溢生終身健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期",
+        "15年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 3000,
+        "notes": "最低保額800元；累計本險種最高保額：職業類別第1～3類3,000元(以百元為單位)，職業類別第4～6類2,500元(以百元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以住院醫療保險金日額的『100 倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：10年期為0歲~65歲，15年期、20年期為0歲~60歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "保險年期：終身",
+        "通算保額係數：0",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元",
+        "同一被保險人投保意外傷害住院醫療主約+意外傷害住院醫療附約，其醫療日額累計最高為5,000元，且含同業意外傷害住院醫療日額最高為7,000元"
+      ],
+      "updatedAt": "2026-12-25T07:30:26+08:00"
+    },
+    "HJB3": {
+      "code": "HJB3",
+      "name": "富邦人壽新吉安終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "duration": 999,
+          "payPeriods": [
+            10,
+            20
+          ]
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 3000,
+        "notes": "最低保額500元。累計本險種最高保額：職業類別第1～3類累計『富邦人壽新吉安終身健康保險』系列各險種代號≦3,000元(以百元為單位)；職業類別第4～6類累計『富邦人壽新吉安終身健康保險』系列各險種代號≦2,500元(以百元為單位)。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以住院醫療日額的『100倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        },
+        {
+          "type": "cumulative_limit",
+          "condition": "同一被保險人投保新契約時",
+          "thresholdAmount": null,
+          "requirement": "累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "僅投保主約亦可使用『富邦人壽不分紅人壽保險要保書(業務版_簡式)』",
+        "要保書健康告知範圍應填寫【壽險部份】及【健康險部份】告知事項",
+        "保險年期為終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "通算保額係數：0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要請保戶配合完成體檢、提供相關之檢查報告或病歷資料等",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:30:32+08:00"
+    },
+    "HJD": {
+      "code": "HJD",
+      "name": "富邦人壽愛有醫靠醫療定期健康保險",
+      "isRider": false,
+      "terms": [
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 55,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 2000,
+        "notes": "最低保額500元；累計本險種最高保額：職業類別第1～3類2,000元、職業類別第4～6類1,500元（以百元為單位）。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "限為視覺障礙／聽覺障礙／聲音機能或語言機能障礙／肢體障礙，且為輕、中度障礙者；若為多項目之身心障礙者，其中任一身心障礙類別或身心障礙等級非屬表列之障礙類別者，不予承保。",
+        "應備文件：限使用『富邦人壽愛有醫靠醫療定期健康保險要保書』、保險契約審閱期間確認聲明書、身心障礙證明或身心障礙手冊正反面影本。",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元。",
+        "通算保額係數：0。",
+        "本商品不可附加附約。",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保。"
+      ],
+      "updatedAt": "2026-12-25T07:30:46+08:00"
+    },
+    "HJE": {
+      "code": "HJE",
+      "name": "富邦人壽樂活常青終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": "20年",
+          "policyTerm": "終身"
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 3000,
+        "notes": "以百元為單位；職業類別第1～3類最高3,000元，職業類別第4～6類最高2,500元"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "適用通路：全通路",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "要保書及應備文件：富邦人壽不分紅人壽保險要保書（僅投保主約時使用業務版_簡式）、保險契約審閱期間確認聲明書",
+        "健康告知範圍：應填寫【壽險部份】、【健康險部份】及【傷害險部份】告知事項",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，含同業醫療險累計最高住院醫療日額為15,000元",
+        "同一被保險人投保意外傷害住院醫療主約+意外傷害住院醫療附約，其醫療日額累計最高為5,000元，含同業意外傷害住院醫療日額最高為7,000元（本險以1倍保額計入）",
+        "附加附約規定：以住院醫療保險金日額的『100倍』計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定",
+        "通算保額係數：0",
+        "體檢規定：本險種不計入壽險體檢額度，但核保得依個案需要，請保戶配合完成體檢、提供相關檢查報告或病歷資料等",
+        "其他規定：依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保；經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:31:01+08:00"
+    },
+    "HJI": {
+      "code": "HJI",
+      "name": "富邦人壽心福一生終身健康保險",
+      "isRider": false,
+      "terms": [
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 3000,
+        "notes": "最低保額800元；累計本險種最高保額：職業類別第1～3類3,000元，職業類別第4～6類2,500元(以百元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以住院醫療日額的100倍計算附約可附加額度，且須同時符合現行附約核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期為終身，繳費年期為20年",
+        "累計本險種最高保額：職業類別第1～3類3,000元，第4～6類2,500元(以百元為單位)",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元",
+        "本險種不計入壽險體檢額度，但核保得依個案需要請保戶配合體檢或提供病歷報告",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:31:13+08:00"
+    },
+    "HJJ": {
+      "code": "HJJ",
+      "name": "富邦人壽樂齡金安定期健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期"
+      ],
+      "ageRange": {
+        "min": 66,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 2000,
+        "notes": "最低保額500元（以百元為單位）。累計本險種最高保額：職業類別第1～3類為2000元，第4～6類為1500元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以住院醫療保險金日額的100倍計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        },
+        {
+          "type": "hospitalization_daily_limit",
+          "condition": "同一被保險人投保新契約時醫療日額累計",
+          "thresholdAmount": 8000,
+          "requirement": "累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，含同業醫療險之累計最高住院醫療日額為15,000元。",
+          "severity": "warn"
+        },
+        {
+          "type": "accident_medical_daily_limit",
+          "condition": "同一被保險人意外傷害住院醫療日額累計",
+          "thresholdAmount": 5000,
+          "requirement": "意外傷害住院醫療主約+附約累計最高為5,000元，含同業意外傷害住院醫療日額最高為7,000元。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期為89歲屆滿，繳費年期為10年",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "通算保額係數為0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要要求體檢、提供相關檢查報告或病歷資料",
+        "壽險或傷害險不承保之職業，本險種亦不承保；經核保審核為次標準體時，將評估是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:31:28+08:00"
+    },
+    "HJK": {
+      "code": "HJK",
+      "name": "富邦人壽日日心安一年期住院醫療健康保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 3000,
+        "notes": "最低保額500元；職業類別第1~3類最高保額3,000元，第4~6類最高保額2,500元，均以百元為單位。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定。投保醫療險附約需依累計壽險保額對應可投保之累計最高住院醫療險日額。",
+          "severity": "warn"
+        },
+        {
+          "type": "cumulative_limit",
+          "condition": "新契約住院醫療日額累計",
+          "thresholdAmount": 8000,
+          "requirement": "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元。",
+          "severity": "warn"
+        },
+        {
+          "type": "cumulative_limit",
+          "condition": "癌症險日額累計",
+          "thresholdAmount": 5000,
+          "requirement": "同一被保險人投保本商品及其他日額型癌症險，最高累計5,000元（本險以住院醫療保險金0.5倍計算），且含其他單位型癌症險累計之最高癌症住院醫療日額為8,000元。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：被保險人本人、配偶為0歲~70歲；被保險人子女為0歲~23歲。",
+        "應備文件：1. 個人健康險及傷害險之費率可能調整告知書 2. 保險契約審閱期間確認聲明書。",
+        "要保書健康告知範圍：應填寫【壽險部份】及【健康險部份】告知事項。",
+        "職業限制：依職業分類表，壽險或傷害險不承保之職業，本險種亦不予附加。",
+        "體檢規定：核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等。"
+      ],
+      "updatedAt": "2026-12-25T07:31:42+08:00"
+    },
+    "HJL": {
+      "code": "HJL",
+      "name": "富邦人壽安心在家一年期住院醫療健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "policyTerm": "1年期",
+          "paymentTerm": "1年期"
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 1500,
+        "notes": "以百元為單位，累計本險種最高保額1,500元"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "銷售通路：全通路",
+        "應備文件：限使用『富邦人壽一年期定期健康保險要保書』、保險契約審閱期間確認聲明書、個人健康險及傷害險之費率可能調整告知書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "繳別：限年繳",
+        "本商品不可附加附約",
+        "體檢規定：核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等",
+        "依職業分類表，壽險或傷害險不承保之職業，本險種亦不予附加"
+      ],
+      "updatedAt": "2026-12-25T07:32:17+08:00"
+    },
+    "HJM": {
+      "code": "HJM",
+      "name": "富邦人壽真康泰終身健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 3000,
+        "notes": "最低保額800元；累計本險種最高保額：職業類別第1～3類≦3,000元(以百元為單位)，職業類別第4～6類≦2,500元(以百元為單位)。"
+      },
+      "pairingRules": [
+        {
+          "type": "hospital_daily_limit",
+          "condition": "同一被保險人投保新契約時",
+          "thresholdAmount": 8000,
+          "requirement": "累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元。",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_limit_calculation",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以住院醫療保險金日額的『100倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期與投保年齡：10年期為0歲~65歲，20年期為0歲~60歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "通算保額係數為0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要請保戶配合體檢或提供檢查報告/病歷資料"
+      ],
+      "updatedAt": "2026-12-25T07:32:22+08:00"
+    },
+    "HLR2": {
+      "code": "HLR2",
+      "name": "富邦人壽金享福住院醫療定額終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 16,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": null,
+        "notes": "最低保額：職業類別第1~5類為800元；第6類16~55歲為800元、56~60歲為500元。最高保額：保險金額≦該件主約保險金額*2(以百元為單位)。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約限制",
+          "thresholdAmount": null,
+          "requirement": "限附加於『富邦人壽金享福保本終身健康保險(HIY1)』或『富邦人壽新享福終身健康保險(HJF)』。投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "reject"
+        },
+        {
+          "type": "insured_requirement",
+          "condition": "被保險人資格",
+          "thresholdAmount": null,
+          "requirement": "本附約限主契約被保險人附加。",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "累計『富邦人壽金享福住院醫療定額終身健康保險附約』各險種代號(HLR、HLR1、HLR2)限額：職業類別第1~3類 16~55歲為2,500元、56~60歲為2,000元；職業類別第4~6類 16~55歲為2,000元、56~60歲為1,500元(以百元為單位)。",
+        "投保醫療險附約需依累計壽險保額對應可投保之累計最高住院醫療險日額。",
+        "同一被保險人投保新契約時，累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為8,000元，且含同業醫療險之累計最高住院醫療日額為15,000元。",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保。",
+        "經核保審核為次標準體時，將評估本險種是否予以承保。"
+      ],
+      "updatedAt": "2026-12-25T07:32:29+08:00"
+    },
+    "HSV": {
+      "code": "HSV",
+      "name": "富邦人壽佳實在一年期住院醫療健康保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": 80
+      },
+      "occClasses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 1,
+        "notes": "HSV1、HSV2、HSV3 僅得擇一投保，且限投保 1 單位。每日病房費用限額：HSV1(計劃1) 1,000元、HSV2(計劃2) 2,000元、HSV3(計劃3) 3,000元。職業分類第4~6類僅得投保HSV1、HSV2。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保附約",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定。投保醫療險附約需依累計壽險保額對應可投保之累計最高住院醫療日額。",
+          "severity": "error"
+        },
+        {
+          "type": "hospitalization_daily_limit",
+          "condition": "同一被保險人投保新契約時",
+          "thresholdAmount": 8000,
+          "requirement": "累計本公司最高住院醫療日額【醫療險主約＋醫療險附約】為 8,000 元，且含同業醫療險之累計最高住院醫療日額為 15,000 元。",
+          "severity": "error"
+        },
+        {
+          "type": "reimbursement_medical_limit",
+          "condition": "同一被保險人",
+          "thresholdAmount": 1,
+          "requirement": "同一被保險人限投保一張實支實付型住院醫療保險（包含本公司個人險、壽險同業自費型團險及113.06.30(含)前投保的個人險、產險同業自費型團險及個人險）。",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "銷售通路限全通路 (限 F 系統進件)",
+        "投保年齡：本人及配偶 0~70 歲（可續保至 80 歲），子女 0~23 歲（可續保至 23 歲）",
+        "職業分類第 1~3 類可投保 HSV1、HSV2、HSV3；第 4~6 類僅得投保 HSV1、HSV2",
+        "依職業分類表中，壽險或傷害險不承保之職業，本附約亦不予承保",
+        "應備文件：1. 個人健康險及傷害險之費率可能調整告知書 2. 保險契約審閱期間確認聲明書 3. 特別提醒事項聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項"
+      ],
+      "updatedAt": "2026-12-25T07:32:43+08:00"
+    },
+    "HSW1": {
+      "code": "HSW1",
+      "name": "富邦人壽愛實在一年期防癌醫療健康保險附約",
+      "isRider": true,
+      "terms": [
+        1
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "計劃",
+        "min": 1,
+        "max": 3,
+        "notes": "投保計劃別分為計劃 1、計劃 2、計劃 3"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：被保險人本人 0 歲~70 歲、被保險人之配偶 0 歲~70 歲、被保險人之子女 0 歲~23 歲",
+        "保險年期 1 年，繳費年期同保險年期",
+        "本商品「富邦人壽愛實在一年期防癌醫療健康保險附約（HSW / HSW1 / HSW2 / HSW3）」同一被保險人限投保一張",
+        "核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料",
+        "銷售通路：全通路 (限 A 系統進件)"
+      ],
+      "updatedAt": "2026-12-25T07:32:53+08:00"
+    },
+    "HSY1": {
+      "code": "HSY1",
+      "name": "富邦人壽全鑫一年期住院醫療健康保險附約",
+      "isRider": true,
+      "terms": [
+        1
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "計劃",
+        "min": 1,
+        "max": 1,
+        "notes": "HSY1為計劃1"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加於主約",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路 (限 F 系統進件)",
+        "投保年齡：被保險人本人：0歲~70歲；配偶：0歲~70歲；子女：0歲~23歲",
+        "應備文件：1.個人健康險及傷害險之費率可能調整告知書 2.保險契約審閱期間確認聲明書 3.特別提醒事項聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "本商品為具自負額之實支實付住院醫療保險商品，同一被保險人投保具自負額之實支實付住院醫療保險商品於本公司個人險限投保一張，另加計產險同業(含富邦產險)及113.06.30(含)前投保的壽險同業個人險限投保二張",
+        "本商品不計入本公司住院日額累計限額",
+        "依職業分類表中，壽險或傷害險不承保之職業，本附約亦不予承保"
+      ],
+      "updatedAt": "2026-12-25T07:33:07+08:00"
+    },
+    "HSZ": {
+      "code": "HSZ",
+      "name": "富邦人壽鑫安實在住院醫療終身健康保險",
+      "isRider": false,
+      "terms": [
+        "躉繳"
+      ],
+      "ageRange": {
+        "min": 40,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 1,
+        "notes": "限投保 1 單位"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "本商品不可附加附約",
+          "severity": "error"
+        },
+        {
+          "type": "product_conflict",
+          "condition": "同一被保險人已投保『富邦人壽鑫實在住院醫療終身健康保險(HSX)』",
+          "thresholdAmount": null,
+          "requirement": "不可再投保本商品",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "保險年期為終身，繳別僅限躉繳。",
+        "限使用『富邦人壽不分紅人壽保險要保書』，要保書健康告知範圍應填寫【壽險部份】及【健康險部份】告知事項。",
+        "通算保額係數為 0。",
+        "本商品同一被保險人限投保一張，且不計入實支實付住院醫療保險張數。",
+        "本商品不計入本公司住院日額累計限額。",
+        "同一被保險人已投保『富邦人壽鑫實在住院醫療終身健康保險(HSX)』，則不可再投保本商品。",
+        "經審核為次標準體時，將評估本險種是否予以承保。",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不予承保。"
+      ],
+      "updatedAt": "2026-12-25T07:33:23+08:00"
+    },
+    "HTA": {
+      "code": "HTA",
+      "name": "富邦人壽金醫靠健康保險附約",
+      "isRider": true,
+      "terms": [
+        "74歲屆滿"
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 65,
+        "maxRenewal": 74
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 2,
+        "notes": "最低保額1單位，累計本險種最高保額2單位"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約關聯及年期限制",
+          "thresholdAmount": null,
+          "requirement": "限主契約被保險人附加；保險年期不得超過主約保險年期；投保主約須同時符合現行各主約投保規則及核保規定",
+          "severity": "reject"
+        },
+        {
+          "type": "exclusion",
+          "condition": "險種排他規定",
+          "thresholdAmount": null,
+          "requirement": "同一被保險人已投保以下商品時，則不可再投保本商品：(1) 富邦人壽心動守護定期健康保險(EHC)、(2) 富邦人壽心有醫靠定期健康保險附約(HTR)",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "本商品僅承保標準體",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "保險年期74歲屆滿，繳費年期同保險年期",
+        "應填寫【壽險部份】及【健康險部份】告知事項",
+        "應備文件：保險契約審閱期間確認聲明書"
+      ],
+      "updatedAt": "2026-12-25T07:33:38+08:00"
+    },
+    "HTB": {
+      "code": "HTB",
+      "name": "富邦人壽換然醫新定期健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期"
+      ],
+      "ageRange": {
+        "min": 30,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 3,
+        "max": 5,
+        "notes": "以萬元為單位。累計本險種最高保額：30歲~49歲為5萬元，50歲以上為3萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "銷售通路：全通路",
+        "保險年期：80歲屆滿",
+        "繳別：限年繳",
+        "限使用『富邦人壽不分紅人壽保險要保書』及保險契約審閱期間確認聲明書",
+        "要保書應填寫【壽險部份】、【健康險部份】及【傷害險部份】告知事項",
+        "附加附約：以投保金額『1倍』計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定",
+        "本商品同一被保險人限投保一張",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "本商品僅承保標準體費率"
+      ],
+      "updatedAt": "2026-12-25T07:33:50+08:00"
+    },
+    "LTP": {
+      "code": "LTP",
+      "name": "憶心相守終身健康保險",
+      "isRider": false,
+      "terms": [
+        10,
+        20,
+        30
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 300,
+        "notes": "累計本險種最高保額300萬元(以萬元為單位)。本險種以保額之0.5倍與其他指定商品累計最高保額：15足歲~60歲為500萬元，61歲~65歲為300萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "保險年期為終身",
+        "繳費年期與投保年齡：10年期(15足歲~65歲)、20年期(15足歲~60歲)、30年期(15足歲~50歲)",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "附加附約規定：以投保金額1倍計算附約可附加額度",
+        "通算保額係數：0.5",
+        "體檢規定：本險種以保額的0.5倍計入長期照顧險體檢額度",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:34:04+08:00"
+    },
+    "LTQ": {
+      "code": "LTQ",
+      "name": "富邦人壽連馨久久長期照顧終身健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期",
+        "20年期",
+        "30年期"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 0.5,
+        "max": 5.0,
+        "notes": "最低保額5,000元。累計本險種最高保額：15~60歲最高5萬元、61~70歲最高3萬元(以千元為單位)。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳費年期與投保年齡：10年期(15~70歲)、20年期(15~60歲)、30年期(15~50歲)",
+        "保險年期為終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "以投保金額100倍計算附約可附加額度",
+        "本險種以保額之100倍與指定商品累計最高保額(未滿15足歲≦200萬、15~60歲≦500萬、61~70歲≦300萬)",
+        "通算保額係數100，本險種以保額的100倍計入體檢額度",
+        "壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:34:20+08:00"
+    },
+    "LTS": {
+      "code": "LTS",
+      "name": "富邦人壽詠馨久久長期照顧終身壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": 10,
+          "termUnit": "year",
+          "ageMin": 15,
+          "ageMax": 65
+        },
+        {
+          "term": 20,
+          "termUnit": "year",
+          "ageMin": 15,
+          "ageMax": 60
+        },
+        {
+          "term": 30,
+          "termUnit": "year",
+          "ageMin": 15,
+          "ageMax": 50
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 0.5,
+        "max": 5.0,
+        "notes": "最低保額5,000元；累計本險種最高保額：15歲～60歲為5萬元(以千元為單位)，61歲～65歲為3萬元(以千元為單位)。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "通算保額係數：100",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "本險種以保額之『100倍』與指定商品累計最高保額：未滿15足歲≦200萬，15足歲~60歲≦500萬，61歲~70歲≦300萬",
+        "未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元",
+        "以投保金額『100倍』計算附約可附加額度"
+      ],
+      "updatedAt": "2026-12-25T07:34:25+08:00"
+    },
+    "LTT": {
+      "code": "LTT",
+      "name": "富邦人壽順馨久久長期照顧定期健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": "10年期",
+          "policyTerm": "85歲屆滿",
+          "minAge": 15,
+          "maxAge": 65
+        },
+        {
+          "paymentTerm": "20年期",
+          "policyTerm": "85歲屆滿",
+          "minAge": 15,
+          "maxAge": 55
+        },
+        {
+          "paymentTerm": "30年期",
+          "policyTerm": "85歲屆滿",
+          "minAge": 15,
+          "maxAge": 45
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 0.5,
+        "max": 3.0,
+        "notes": "最低保額5,000元；累計『富邦人壽順馨久久長期照顧定期健康保險』系列各險種代號最高保額≦3萬元(以千元為單位)"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "通算保額係數為 100",
+        "以投保金額 100 倍計算附約可附加額度",
+        "本險種以保額之 100 倍與指定商品累計最高保額：未滿15足歲≦200萬、15足歲~60歲≦500萬、61歲~70歲≦300萬",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "繳別包含年繳、半年繳、季繳、月繳"
+      ],
+      "updatedAt": "2026-12-25T07:34:34+08:00"
+    },
+    "LTU": {
+      "code": "LTU",
+      "name": "富邦人壽和馨久久長期照顧終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        "終身(99歲屆滿)"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 0.3,
+        "max": 2.5,
+        "notes": "最低保額3,000元；『富邦人壽和馨久久長期照顧終身健康保險附約』系列各險種累計最高保額≦2.5萬元(以千元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加主約類型與年期",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於終身型主約(不含『年金保險商品』、『投資型保險商品』)，主約保險年期不可小於本商品保險年期(99歲屆滿)；限主契約被保險人附加",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加於長期照顧終身型主約時",
+          "thresholdAmount": null,
+          "requirement": "投保保額須≦當件主約保額2倍",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加於非長期照顧終身型主約時",
+          "thresholdAmount": null,
+          "requirement": "投保保額10倍須≦當件主約保額(換算附約可附加之額度)",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期同保險年期（終身，99歲屆滿）",
+        "通算保額係數為100，本險種以保額之100倍與指定商品累計最高保額（15足歲~60歲累計最高500萬）",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:34:45+08:00"
+    },
+    "LTV": {
+      "code": "LTV",
+      "name": "富邦人壽樂鑫安長期照顧終身健康保險",
+      "isRider": false,
+      "terms": [
+        "終身"
+      ],
+      "ageRange": {
+        "min": 40,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 1000,
+        "notes": "累計本險種最高保額：40歲～60歲≦1,000萬元(以萬元為單位)；61歲～70歲≦600萬元(以萬元為單位)；71歲～80歲≦300萬元(以萬元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "本商品不可附加附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加附約",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：躉繳",
+        "本商品不可附加附約",
+        "通算保額係數：0",
+        "其他累計限額規定：本險種以保額之『0.5倍』與指定商品累計最高保額（40歲~60歲：500萬元；61歲~70歲：300萬元；71歲~80歲：150萬元）",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:34:49+08:00"
+    },
+    "MPA": {
+      "code": "MPA",
+      "name": "富邦人壽一年期微型傷害保險",
+      "isRider": false,
+      "terms": [
+        {
+          "policyTerm": "1年期",
+          "payTerm": "1年期"
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 30,
+        "notes": "以萬元為單位；累計本公司及同業微型傷害險保額上限50萬元"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳別僅限年繳",
+        "本商品不可附加附約",
+        "同一被保險人限投保一件",
+        "要保人與被保險人須為同一人",
+        "同一代理投保單位承保之被保險人須達五人(含)以上，續保時亦同",
+        "代理投保單位須為公司已簽約之代理投保單位，且與要保人間須具備法定連結關係",
+        "承保對象須符合規定之特定弱勢身分並檢附相關證明文件"
+      ],
+      "updatedAt": "2026-12-25T07:35:00+08:00"
+    },
+    "MPB": {
+      "code": "MPB",
+      "name": "富邦人壽順安微型傷害保險",
+      "isRider": false,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 30,
+        "notes": "最低保額10萬元(以萬元為單位)，累計最高保額30萬元(以萬元為單位)；累計本公司及同業微型傷害險保額上限50萬元"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳別：年繳",
+        "本商品不可附加附約",
+        "本商品同一被保險人限投保一件",
+        "累計本公司及同業微型傷害險保額上限50萬元",
+        "承保對象須符合特定身分條件並檢附相關證明文件"
+      ],
+      "updatedAt": "2026-12-25T07:35:07+08:00"
+    },
+    "MTL": {
+      "code": "MTL",
+      "name": "富邦人壽一年定期微型壽險",
+      "isRider": false,
+      "terms": [
+        1
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 30,
+        "notes": "以萬元為單位；最低保額10萬元，累計最高保額30萬元；累計本公司及同業微型壽險保額上限50萬元"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "銷售通路：全通路",
+        "繳別：年繳",
+        "每一被保險人於本公司只限投保一件微型壽險保險",
+        "本商品不可附加附約",
+        "通算保額係數：0",
+        "本險種不計入壽險體檢額度，但核保得依個案需要請保戶提供相關檢查報告或病歷資料",
+        "承保對象須符合規定之特定身分資格（無配偶或夫妻低綜合所得家庭、原住民、漁民、社福慈善團體服務對象、農保被保險人、身心障礙者或其家庭成員）並檢附相關證明文件",
+        "身故保險金受益人之指定或變更，以被保險人的家屬或法定繼承人為限"
+      ],
+      "updatedAt": "2026-12-25T07:35:16+08:00"
+    },
+    "OLA": {
+      "code": "OLA",
+      "name": "富邦人壽金來寶小額終身壽險",
+      "isRider": false,
+      "terms": [
+        6,
+        10,
+        15,
+        20
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 84,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 90,
+        "notes": "累計『富邦人壽金來寶小額終身壽險』各險種代號（OLA、OLA1、OLA2、OLA3、OLA5、OLA6）≦90萬元(以千元為單位)；同一被保險人累計本公司及同業之小額終老保險最高總保額為90萬元；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "保險年期：終身",
+        "繳費年期與投保年齡：6年期為0歲～84歲、10年期為0歲～75歲、15年期為0歲～65歲、20年期為0歲～60歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "以投保金額『1倍』計算附約可附加額度，附加附約須同時符合現行各附約投保規則及核保規定",
+        "同一被保險人限投保四件小額終老保險(含本公司及同業)",
+        "喪葬費用保險金係數：1；通算保額係數：0",
+        "僅投保主約亦可使用『富邦人壽不分紅人壽保險要保書(業務版_簡式)』；要保書健康告知範圍應填寫【壽險部份】告知事項"
+      ],
+      "updatedAt": "2026-12-25T07:35:32+08:00"
+    },
+    "OLA6": {
+      "code": "OLA6",
+      "name": "富邦人壽金來寶小額終身壽險",
+      "isRider": false,
+      "terms": [
+        "6年期",
+        "10年期",
+        "15年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 84,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 90,
+        "notes": "最低保額10萬元；累計『富邦人壽金來寶小額終身壽險』各險種代號≦90萬元(以千元為單位)；同一被保險人累計本公司及同業之小額終老保險最高總保額為90萬元；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "投保年齡依繳費年期而定：6年期（0歲～84歲）、10年期（0歲～75歲）、15年期（0歲～65歲）、20年期（0歲～60歲）",
+        "保險年期為終身，繳別為年繳、半年繳、季繳、月繳",
+        "以投保金額『1倍』計算附約可附加額度，附加附約須同時符合現行各附約投保規則及核保規定",
+        "喪葬費用保險金係數：1；通算保額係數：0",
+        "同一被保險人限投保四件小額終老保險(含本公司及同業)",
+        "要保書健康告知範圍應填寫【壽險部份】告知事項"
+      ],
+      "updatedAt": "2026-12-25T07:35:46+08:00"
+    },
+    "PCC5": {
+      "code": "PCC5",
+      "name": "富邦人壽溢起防癌終身健康保險附約",
+      "isRider": true,
+      "terms": [
+        {
+          "insuranceTerm": "95歲屆滿",
+          "paymentTerm": "同保險年期"
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "單位",
+        "min": 1,
+        "max": 6,
+        "notes": "最低投保單位1單位；累計本險種最高投保單位6單位；同一被保險人投保單位型癌症險，累計最高單位應≦6單位；同一被保險人投保日額型癌症險及單位型癌症險，累計最高日額為8,000元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約類型",
+          "thresholdAmount": null,
+          "requirement": "不可附加於癌症險主約",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約年期類型",
+          "thresholdAmount": null,
+          "requirement": "不可附加於非終身型主約",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約險種屬性",
+          "thresholdAmount": null,
+          "requirement": "不可附加於投資型主約",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "現行規則",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "投保年齡：被保險人本人、配偶為0歲～70歲；被保險人子女為0歲～20歲",
+        "銷售通路：全通路",
+        "應備文件：1.個人健康險及傷害險之費率可能調整告知書 2.保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【壽險部份】及【健康險部份】告知事項",
+        "體檢規定：核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等"
+      ],
+      "updatedAt": "2026-12-25T07:36:01+08:00"
+    },
+    "PFK": {
+      "code": "PFK",
+      "name": "富邦人壽智富紅運外幣分紅終身壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": "躉繳",
+          "minAge": 0,
+          "maxAge": 80
+        },
+        {
+          "term": "2年期",
+          "minAge": 0,
+          "maxAge": 78
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 2,
+        "max": 200,
+        "notes": "最低保額2萬美元。累計本險種最高保額：0歲~15歲為30萬美元(以千美元為單位)；16歲以上為200萬美元(以千美元為單位)。未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元新臺幣。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加同幣別外幣保險商品附約，惟不可附加豁免保費附約；以投保金額『1倍』計算附約可附加額度；須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "保險年期：終身",
+        "繳別：躉繳、年繳、半年繳、季繳、月繳",
+        "保單紅利給付方式：限選擇購買增額繳清保險金額",
+        "本商品若申請保費融資，要保人須符合高資產客戶身分，並適用富邦人壽保費融資批註條款(EF24)",
+        "喪葬費用保險金係數：1",
+        "本商品屬『金合意專案』商品，體檢額度單獨累計"
+      ],
+      "updatedAt": "2026-12-25T07:36:12+08:00"
+    },
+    "PFU": {
+      "code": "PFU",
+      "name": "富邦人壽美滿長紅外幣分紅終身壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "躉繳",
+          "policyPeriod": "終身",
+          "minAge": 0,
+          "maxAge": 85
+        },
+        {
+          "paymentPeriod": "2年期",
+          "policyPeriod": "終身",
+          "minAge": 0,
+          "maxAge": 80
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 85,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬美元",
+        "min": 1,
+        "max": 600,
+        "notes": "最低保額1萬美元；累計本險種最高保額：0歲~15歲為30萬美元(以千美元為單位)，16歲以上為600萬美元(以千美元為單位)；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加同幣別外幣保險商品附約，惟不可附加豁免保費附約。以投保金額『1倍』計算附約可附加額度。附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路",
+        "保險年期：終身",
+        "繳別：躉繳、年繳、半年繳、季繳、月繳",
+        "本商品若申請保費融資，要保人須符合高資產客戶身分",
+        "保單紅利給付方式：限選擇儲存生息或現金給付",
+        "喪葬費用保險金係數：1"
+      ],
+      "updatedAt": "2026-12-25T07:36:18+08:00"
+    },
+    "SDG": {
+      "code": "SDG",
+      "name": "富邦人壽醫保安心重大傷病終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "10年期",
+          "coveragePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 60
+        },
+        {
+          "paymentPeriod": "15年期",
+          "coveragePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "paymentPeriod": "20年期",
+          "coveragePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 50
+        },
+        {
+          "paymentPeriod": "30年期",
+          "coveragePeriod": "終身",
+          "minAge": 0,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 500,
+        "notes": "最低保額10萬元，累計本險種最高保額500萬元(以千元為單位)；同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加 UCR、SWZ、SDL",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_limit",
+          "condition": "附加附約額度",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1 倍』計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "保險年期：終身",
+        "通算保額係數：1",
+        "喪葬費用保險金係數：1（未滿15足歲累計喪葬費用保險金額不可超過遺產及贈與稅法第十七條規定之一半，114年為69萬元）",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:36:28+08:00"
+    },
+    "SDH": {
+      "code": "SDH",
+      "name": "富邦人壽金卡安心重大傷病保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": "10年期",
+          "policyTerm": "25年期",
+          "minAge": 0,
+          "maxAge": 60
+        },
+        {
+          "paymentTerm": "15年期",
+          "policyTerm": "30年期",
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "paymentTerm": "20年期",
+          "policyTerm": "35年期",
+          "minAge": 0,
+          "maxAge": 50
+        },
+        {
+          "paymentTerm": "30年期",
+          "policyTerm": "45年期",
+          "minAge": 0,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 500,
+        "notes": "累計本險種最高保額500萬元(以千元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "cumulative_amount_limit",
+          "condition": "同一被保險人投保富邦人壽金卡安心重大傷病保險(SDH)及其他重大疾病險",
+          "thresholdAmount": 1500,
+          "requirement": "累計最高保額應≦1,500萬元，各型重大疾病險請詳附表",
+          "severity": "reject"
+        },
+        {
+          "type": "cumulative_amount_limit",
+          "condition": "未滿15足歲同一被保險人",
+          "thresholdAmount": 2000,
+          "requirement": "累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_attachment_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加ADG、ADH、TMR、XTY、CMR、CNR、HTA，以投保金額『1倍』計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保",
+        "本商品通算保額係數：1",
+        "喪葬費用保險金係數：1"
+      ],
+      "updatedAt": "2026-12-25T07:36:35+08:00"
+    },
+    "SDJ": {
+      "code": "SDJ",
+      "name": "富邦人壽優卡安心重大傷病健康保險",
+      "isRider": false,
+      "terms": [
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 50,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 500,
+        "notes": "最低保額10萬元，累計本險種最高保額500萬元(以千元為單位)。同一被保險人投保本險及其他重大疾病險累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加 UCR、SWZ、SDL。以投保金額1倍計算附約可附加額度，並須同時符合現行各附約投保規則及核保規定。",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "保險年期：84 歲屆滿；繳費年期：20 年期",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "最低保額 10 萬元，累計本險種最高保額 500 萬元(以千元為單位)",
+        "同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500 萬元",
+        "未滿 15 足歲累計被保險人喪葬費用保險金額(含本公司及同業)不可超過遺產及贈與稅法第十七條有關遺產稅喪葬費扣除額之一半(114年為69萬元)",
+        "本商品通算保額係數為 1；喪葬費用保險金係數為 1",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:36:50+08:00"
+    },
+    "SDKA": {
+      "code": "SDKA",
+      "name": "富邦人壽醫靠安心重大傷病定期健康保險",
+      "isRider": false,
+      "terms": [
+        "10年期"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 61,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 200,
+        "notes": "最低保額50萬元，累計本險種最高保額200萬元(以萬元為單位)。同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_allowed_requirement",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加富邦人壽添守護失能傷害保險附約(AOR)、富邦人壽愛守護防癌定期健康保險附約(CLR)，並以投保金額『1倍』計算附約可附加額度。",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "本商品僅承保標準體費率",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "通算保額係數為 1"
+      ],
+      "updatedAt": "2026-12-25T07:36:57+08:00"
+    },
+    "SDN": {
+      "code": "SDN",
+      "name": "富邦人壽金卡順心重大傷病保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentTerm": 10,
+          "policyTerm": 25,
+          "minAge": 0,
+          "maxAge": 60
+        },
+        {
+          "paymentTerm": 15,
+          "policyTerm": 30,
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "paymentTerm": 20,
+          "policyTerm": 35,
+          "minAge": 0,
+          "maxAge": 50
+        },
+        {
+          "paymentTerm": 30,
+          "policyTerm": 45,
+          "minAge": 0,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 500,
+        "notes": "最低保額10萬元；累計本險種最高保額500萬元(以千元為單位)；同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元；未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加ADG、ADH、TMR、XTY、CMR、CNR、HTA；以投保金額1倍計算附約可附加額度；附加附約須同時符合現行各附約投保規則及核保規定",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "要保書及應備文件：限使用『富邦人壽不分紅人壽保險要保書』、保險契約審閱期間確認聲明書、投保聲明書(未滿15足歲被保險人適用)",
+        "要保書健康告知範圍：應填寫【壽險部份】、【健康險部份】及【全民健康保險重大傷病範圍給付商品部份】告知事項",
+        "通算保額係數：1",
+        "喪葬費用保險金係數：1",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:37:14+08:00"
+    },
+    "SDP": {
+      "code": "SDP",
+      "name": "富邦人壽溢卡呵護重大傷病保險",
+      "isRider": false,
+      "terms": [
+        {
+          "payPeriod": "10年期",
+          "policyPeriod": "45年期",
+          "minAge": 0,
+          "maxAge": 60
+        },
+        {
+          "payPeriod": "15年期",
+          "policyPeriod": "50年期",
+          "minAge": 0,
+          "maxAge": 55
+        },
+        {
+          "payPeriod": "20年期",
+          "policyPeriod": "55年期",
+          "minAge": 0,
+          "maxAge": 50
+        },
+        {
+          "payPeriod": "30年期",
+          "policyPeriod": "65年期",
+          "minAge": 0,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 500,
+        "notes": "最低保額10萬元；累計本險種最高保額500萬元(以千元為單位)"
+      },
+      "pairingRules": [
+        {
+          "type": "allowed_riders",
+          "condition": "僅可附加指定附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加ADG、ADH、TMR、XTY、CMR、CNR、HTA，以投保金額1倍計算附約可附加額度",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元",
+        "未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:37:30+08:00"
+    },
+    "SIE": {
+      "code": "SIE",
+      "name": "富邦人壽金安守護終身健康保險",
+      "isRider": false,
+      "terms": [
+        "20年期",
+        "30年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 500,
+        "max": 3000,
+        "notes": "最低保額500元，累計本險種最高保額3,000元(以百元為單位)。若被保險人有效之壽險累計通算保額＞200萬元且職業類別屬1、2類者，同組累計最高總限額可達4,000元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以保險金額的『100倍』計算附約可附加額度，且須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期與投保年齡：20年期為0歲~60歲、30年期為0歲~50歲",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "保險年期：終身",
+        "喪葬費用保險金係數為1，通算保額係數為0",
+        "本險種不計入壽險體檢額度，核保得依個案需要要求體檢或提供報告",
+        "壽險或傷害險不承保之職業，本險種亦不承保",
+        "未滿15足歲被保險人累計喪葬費用保險金額不可超過遺產及贈與稅法第17條規定限額"
+      ],
+      "updatedAt": "2026-12-25T07:37:43+08:00"
+    },
+    "SJR1": {
+      "code": "SJR1",
+      "name": "富邦人壽增守護健康保險附約",
+      "isRider": true,
+      "terms": [
+        "90歲屆滿"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 3000,
+        "notes": "最低保額800元(以百元為單位)；累計『富邦人壽增守護健康保險附約』各險種代號(SJR、SJR1)最高保額3,000元(以百元為單位)。同一被保險人投保SIR+SIR1+SIC+SIC1+SIB+SIB1+SIA+SJR+SJR1+TSI+PSI+NPSI+CTSI+CSI累計最高限額為3,000元(TSI、PSI、NPSI、CTSI、CSI每單位以300元計算)；若被保險人有效之壽險累計通算保額>200萬元且職業類別屬1、2類者，其累計最高總限額可達4,000元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加被保險人限制",
+          "thresholdAmount": null,
+          "requirement": "限主契約被保險人附加本商品。",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "保險年期限制",
+          "thresholdAmount": null,
+          "requirement": "保險年期不得超過主契約保險年期。",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約投保規範",
+          "thresholdAmount": null,
+          "requirement": "投保主約須同時符合現行各主約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期同保險年期(90歲屆滿)",
+        "本商品僅承保標準費率",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "投保時須於要保書一併填寫健康險之問項，應填寫【壽險部份】及【健康險部份】告知事項",
+        "應備文件：保險契約審閱期間確認聲明書",
+        "核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料"
+      ],
+      "updatedAt": "2026-12-25T07:37:58+08:00"
+    },
+    "SPV1": {
+      "code": "SPV1",
+      "name": "富邦人壽優世代平準型定期壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "insuranceTerm": "10年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 70
+        },
+        {
+          "insuranceTerm": "15年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 65
+        },
+        {
+          "insuranceTerm": "20年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 60
+        },
+        {
+          "insuranceTerm": "25年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 55
+        },
+        {
+          "insuranceTerm": "30年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 50
+        },
+        {
+          "insuranceTerm": "35年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 45
+        },
+        {
+          "insuranceTerm": "40年期",
+          "paymentTerm": "躉繳",
+          "ageMin": 25,
+          "ageMax": 40
+        }
+      ],
+      "ageRange": {
+        "min": 25,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 100,
+        "max": 6000,
+        "notes": "最低保額：保險期間10年、15年為120萬元；20年、25年、30年、35年、40年為100萬元。累計本險種最高保額≦6,000萬元(以萬元為單位)。投保金額最高為貸款金額的120%。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加富邦人壽享安寶意外傷害暨兒童傷害失能保險附約(ADG)、富邦人壽安鑫護意外傷害住院醫療保險附約(ADM)、富邦人壽享安寶意外傷害醫療保險給付附加條款(TMR)。主約繳別為躉繳且附加附約時，附約之繳別限為年繳。以投保金額1倍計算附約可附加額度。本商品不可附加眷屬附約。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路為銀保通路",
+        "繳別為躉繳",
+        "要保人與被保險人須為同一人並為『金融機構』訂定房屋貸款契約之債務人(含共同借款人)",
+        "若為共同借款人投保，則『借款人+共同借款人』之保險金額總和，最高為貸款金額的120%",
+        "本商品投保金額不計入職業分類表中各職業壽險限額",
+        "通算保額係數為 1"
+      ],
+      "updatedAt": "2026-12-25T07:38:15+08:00"
+    },
+    "SPV5": {
+      "code": "SPV5",
+      "name": "富邦人壽優世代遞減型定期壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "insuranceTerm": 10,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 70
+        },
+        {
+          "insuranceTerm": 15,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 65
+        },
+        {
+          "insuranceTerm": 20,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 60
+        },
+        {
+          "insuranceTerm": 25,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 55
+        },
+        {
+          "insuranceTerm": 30,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 50
+        },
+        {
+          "insuranceTerm": 35,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 45
+        },
+        {
+          "insuranceTerm": 40,
+          "paymentTerm": 1,
+          "minAge": 25,
+          "maxAge": 40
+        }
+      ],
+      "ageRange": {
+        "min": 25,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 100,
+        "max": 6000,
+        "notes": "躉繳保險期間10年、15年期最低保額120萬元；20年、25年、30年、35年、40年期最低保額100萬元。累計本險種最高保額≦6,000萬元(以萬元為單位)。投保金額最高為貸款金額的120%。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment",
+          "condition": "僅可附加特定附約",
+          "thresholdAmount": null,
+          "requirement": "僅可附加：(1)富邦人壽享安寶意外傷害暨兒童傷害失能保險附約(ADG)、(2)富邦人壽安鑫護意外傷害住院醫療保險附約(ADM)、(3)富邦人壽享安寶意外傷害醫療保險給付附加條款(TMR)。主約繳別為躉繳且附加附約時，附約之繳別限為年繳。以投保金額1倍計算附約可附加額度。本商品不可附加眷屬附約。",
+          "severity": "reject"
+        },
+        {
+          "type": "loan_insurance_requirement",
+          "condition": "要保人與被保險人關係及房貸借款人限制",
+          "thresholdAmount": null,
+          "requirement": "要保人與被保險人須為同一人並為『金融機構』訂定房屋貸款契約之債務人(含共同借款人)，若為共同借款人投保，則『借款人+共同借款人』之保險金額總和，最高為貸款金額的120%。",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "躉繳專用商品代號（分期繳為SPV6）",
+        "銷售通路為銀保通路",
+        "通算保額係數為1",
+        "本商品投保金額不計入職業分類表中各職業壽險限額",
+        "房貸壽險通算保額累計超過2,000萬元須檢附財務告知書及相關財力證明，單件通算保額＞2,000萬元不得預先收費",
+        "適用批註條款：富邦人壽債權債務範圍內受益人指定批註條款(商品代號:EF11)"
+      ],
+      "updatedAt": "2026-12-25T07:38:26+08:00"
+    },
+    "SWB5": {
+      "code": "SWB5",
+      "name": "富邦人壽欣真心關懷重大疾病暨特定傷病終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "20 年期",
+          "coveragePeriod": "終身"
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": null,
+        "notes": "累計最高保額：0歲~15歲累計『富邦人壽真心關懷重大傷病』系列各險種代號≦200萬元；16歲以上累計『富邦人壽真心關懷重大傷病』系列各險種代號≦1,000萬元。同一被保險人投保累計『富邦人壽真心關懷重大傷病』系列各險種代號及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_exclusion",
+          "condition": "不可附加之附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加 WPD2、UCR、SWZ",
+          "severity": "warn"
+        },
+        {
+          "type": "rider_limit",
+          "condition": "附約額度計算",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1 倍』計算附約可附加額度",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保",
+        "本商品通算保額係數為：1"
+      ],
+      "updatedAt": "2026-12-25T07:38:31+08:00"
+    },
+    "SWD1": {
+      "code": "SWD1",
+      "name": "富邦人壽鍾情一生重大疾病終身健康保險(乙型)",
+      "isRider": false,
+      "terms": [
+        "10年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 50,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 100,
+        "notes": "最低保額10萬(以萬元為單位)；累計本險種各險種代號最高保額≦100萬(以萬元為單位)；同一被保險人投保本險種各險種代號及其他重大疾病險累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳別：年繳",
+        "本商品不可附加附約",
+        "通算保額係數：1",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:38:43+08:00"
+    },
+    "SWI": {
+      "code": "SWI",
+      "name": "富邦人壽智糖人生定期健康保險",
+      "isRider": false,
+      "terms": [
+        "屆滿74歲"
+      ],
+      "ageRange": {
+        "min": 30,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "元",
+        "min": 800,
+        "max": 2000,
+        "notes": "以百元為單位。同一被保險人投保新契約時，累計本公司最高住院醫療日額為8,000元，含同業醫療險累計最高住院醫療日額為15,000元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "投保對象限糖尿病前期（未曾確診糖尿病且HbA1c介於5.7%至6.5%）及第2型糖尿病患者",
+        "承保條件須近期糖化血色素(HbA1c)值小於9%，且其他體況經核保評估為標準費率者",
+        "投保時須提供最近3個月內醫療院所之HbA1c檢驗值報告；若HbA1c大於等於8%者需配合完成普通體檢、尿液常規檢查及糖化血色素檢查",
+        "本商品不可附加附約",
+        "同一被保險人限投保一件",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:39:04+08:00"
+    },
+    "SWW": {
+      "code": "SWW",
+      "name": "富邦人壽丰彩人生重大疾病一年定期保險",
+      "isRider": false,
+      "terms": [
+        {
+          "durationYears": 1,
+          "payYears": 1
+        }
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 200,
+        "notes": "累計最高保額200萬元（以萬元為單位）；同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元，各型重大疾病險請詳附表"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_not_allowed",
+          "condition": "本商品不可附加附約",
+          "thresholdAmount": null,
+          "requirement": "不可附加附約",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "限使用『富邦人壽一年定期保險要保書』",
+        "保證續保",
+        "繳別：年繳",
+        "應填寫【壽險部份】及【健康險部份】告知事項",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "本商品僅承保標準費率"
+      ],
+      "updatedAt": "2026-12-25T07:39:08+08:00"
+    },
+    "SWZ": {
+      "code": "SWZ",
+      "name": "富邦人壽真心重大疾病暨特定傷病定期健康保險附約",
+      "isRider": true,
+      "terms": [
+        "84歲屆滿"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": 84
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 200,
+        "notes": "累計本險種最高保額200萬元(以萬元為單位)。同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主約險種限制",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於傳統型保險商品主約(不含『年金保險』、『萬能人壽保險』、『重大疾病保險』、『全民健康保險重大傷病範圍給付保險』及『癌症保險』)",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "保險年期限制",
+          "thresholdAmount": null,
+          "requirement": "保險年期不得超過主契約保險年期",
+          "severity": "error"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "被保險人為子女",
+          "thresholdAmount": null,
+          "requirement": "被保險人之子女投保本商品時，限附加於終身型主約",
+          "severity": "error"
+        },
+        {
+          "type": "conflict_rider",
+          "condition": "同一被保險人於同一保單",
+          "thresholdAmount": null,
+          "requirement": "不可與「富邦人壽永福豁免保險費附約(WPD、WPD1、WPD2)」附加於同一保單",
+          "severity": "error"
+        }
+      ],
+      "highlights": [
+        "繳費年期：同保險年期(84歲屆滿)。",
+        "投保年齡：被保險人本人為0歲~70歲；配偶為0歲~70歲；子女為0歲~未滿23足歲。",
+        "應備文件：保險契約審閱期間確認聲明書。",
+        "健康告知範圍：應填寫【壽險部份】及【健康險部份】告知事項。",
+        "本商品僅承保標準體費率。",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保。",
+        "體檢規定：核保得依個案需要，請保戶配合完成體檢、提供相關之檢查報告或病歷資料等。"
+      ],
+      "updatedAt": "2026-12-25T07:39:21+08:00"
+    },
+    "TMR": {
+      "code": "TMR",
+      "name": "富邦人壽享安寶意外傷害醫療保險給付附加條款",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 3,
+        "max": 20,
+        "notes": "最低保額為3萬元；累計本險種最高保額為20萬元，且不高於ADG保額之10%（特定主約之主契約被保險人則為不高於主約保額之10%）。15足歲以上同一被保險人投保意外傷害醫療保險，累計最高總保額為30萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "主契約被保險人及眷屬被保險人附加TMR",
+          "thresholdAmount": null,
+          "requirement": "須同時投保ADG",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保主約限制",
+          "thresholdAmount": null,
+          "requirement": "不得附加於傷害險主約（AHN、AHN1、AHN2、AIL、AIO、AJA、AJA1、AJB、AJC、AJC1、AJD、AJE、AJF、AJH、AJI、AJL除外）",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "主契約被保險人及眷屬被保險人若要附加TMR，須同時投保ADG",
+        "投保年齡：主契約被保險人0歲~70歲、配偶0歲~70歲、子女0歲~20歲",
+        "累計本險種最高保額20萬元，且不高於ADG保額之10%（特定主約之主契約被保險人為不高於主約保額之10%）",
+        "同一被保險人限投保一張實支實付型傷害醫療保險（含本公司個人險、壽險同業自費型團險及113.06.30前個人險、產險同業自費型團險與個人險）",
+        "應備文件：特別提醒事項聲明書（投保TMR適用）"
+      ],
+      "updatedAt": "2026-12-25T07:39:33+08:00"
+    },
+    "UCR": {
+      "code": "UCR",
+      "name": "富邦人壽醫樣安心重大疾病一年定期健康保險附約",
+      "isRider": true,
+      "terms": [
+        "1年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 50,
+        "maxRenewal": 70
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 200,
+        "notes": "最低保額10萬元(以萬元為單位)，累計最高保額200萬元(以萬元為單位)；同一被保險人投保本附約及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "投保時間",
+          "thresholdAmount": null,
+          "requirement": "限新契約投保時附加。",
+          "severity": "reject"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "附加主約類型限制",
+          "thresholdAmount": null,
+          "requirement": "僅可附加於：(1)有開放附加附約之投資型保險商品。(2)傳統型保險商品（不含『年金保險』、『萬能人壽保險』、『重大疾病保險』、『全民健康保險重大傷病範圍給付保險』及『癌症保險』）。",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_incompatibility",
+          "condition": "同一被保險人",
+          "thresholdAmount": null,
+          "requirement": "同一被保險人投保本商品不可與「富邦人壽永福豁免保險費附約(WPD、WPD1、WPD2)」附加於同一保單。",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "被保險人本人及配偶投保年齡0~50歲，保證續保至70歲；子女投保年齡0~23歲，保證續保至23歲",
+        "本商品僅承保標準體費率",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:39:41+08:00"
+    },
+    "XDN2": {
+      "code": "XDN2",
+      "name": "富邦人壽全心照護終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "10年期",
+          "policyPeriod": "終身",
+          "minAge": 0,
+          "maxAge": 65
+        },
+        {
+          "paymentPeriod": "20年期",
+          "policyPeriod": "終身",
+          "minAge": 0,
+          "maxAge": 55
+        }
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 1,
+        "max": 7,
+        "notes": "最低保額1萬元。累計全心照護終身健康保險各險種代號限額：0歲～未滿15足歲≦2萬元；15足歲～60歲≦7萬元；61歲～65歲≦4.2萬元（以仟元為單位）。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "僅投保XDN2時，可使用『富邦人壽不分紅人壽保險要保書（特定傷病給付商品適用）』；若投保XDN2附加附約時，限使用『富邦人壽不分紅人壽保險要保書』",
+        "以投保金額『70倍』計算附約可附加額度及通算保額",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "經核保審核為次標準體時，將評估本險種是否予以承保"
+      ],
+      "updatedAt": "2026-12-25T07:39:47+08:00"
+    },
+    "XDP": {
+      "code": "XDP",
+      "name": "富邦人壽喜轉樂活終身健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": "終身",
+          "paymentPeriod": "10年期"
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 1,
+        "max": 4,
+        "notes": "以千元為單位；累計最高保額 4 萬元；以保額之『60 倍』計算累計總限額：15足歲～60歲≦500萬、61歲～65歲≦300萬"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "本商品不可附加附約",
+          "thresholdAmount": null,
+          "requirement": "本商品不可附加附約",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "本商品係「功能性契約轉換」專用商品",
+        "本險種限承保標準體",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "通算保額係數 60"
+      ],
+      "updatedAt": "2026-12-25T07:39:52+08:00"
+    },
+    "XDV": {
+      "code": "XDV",
+      "name": "富邦人壽樂長愛定期健康保險",
+      "isRider": false,
+      "terms": [
+        10,
+        15,
+        20
+      ],
+      "ageRange": {
+        "min": 55,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 100,
+        "notes": "累計本險種最高保額100萬元(以萬元為單位)；同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "限使用『富邦人壽不分紅人壽保險要保書』及保險契約審閱期間確認聲明書",
+        "要保書應填寫【人壽保險】及【健康保險】告知事項",
+        "投保年齡：10年期(65歲～80歲)、15年期(60歲～75歲)、20年期(55歲～70歲)，繳費年期同保險年期",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "本商品不可附加附約",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:40:06+08:00"
+    },
+    "XDW": {
+      "code": "XDW",
+      "name": "富邦人壽樂享護定期健康保險",
+      "isRider": false,
+      "terms": [
+        10,
+        15,
+        20
+      ],
+      "ageRange": {
+        "min": 55,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 100,
+        "notes": "55歲~75歲限投保100萬元；76歲以上限投保50萬元。同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "投保年齡：10年期為65歲～80歲、15年期為60歲～75歲、20年期為55歲～70歲",
+        "繳費年期同保險年期",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "投保保額限制：55歲~75歲限投保100萬元，76歲以上限投保50萬元",
+        "同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元",
+        "本商品不可附加附約",
+        "本商品同一被保險人限投保一張",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:40:19+08:00"
+    },
+    "XDX": {
+      "code": "XDX",
+      "name": "富邦人壽樂安馨定期健康保險",
+      "isRider": false,
+      "terms": [
+        10,
+        15,
+        20
+      ],
+      "ageRange": {
+        "min": 55,
+        "max": 80,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 100,
+        "notes": "55歲~75歲限投保100萬元；76歲以上限投保50萬元。同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "本商品不可附加附約",
+        "本商品同一被保險人限投保一張",
+        "保險年期與投保年齡：10年期（65歲～80歲）、15年期（60歲～75歲）、20年期（55歲～70歲），繳費年期同保險年期",
+        "投保保額：55歲~75歲限投保100萬元，76歲以上限投保50萬元",
+        "同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保",
+        "限使用『富邦人壽不分紅人壽保險要保書』"
+      ],
+      "updatedAt": "2026-12-25T07:40:33+08:00"
+    },
+    "XDY": {
+      "code": "XDY",
+      "name": "富邦人壽益心享盈終身壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "term": 10,
+          "termUnit": "year",
+          "ageRange": {
+            "min": 20,
+            "max": 65
+          }
+        }
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 20,
+        "max": 20,
+        "notes": "投保保額 20 萬元"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_attachment_limit",
+          "condition": "附加附約",
+          "thresholdAmount": null,
+          "requirement": "以投保金額『1 倍』計算附約可附加額度；附加附約須同時符合現行各附約投保規則及核保規定。",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "繳費年期：10 年，保險年期：終身",
+        "投保年齡：20 歲~65 歲",
+        "投保保額：20 萬元",
+        "本商品同一被保險人限投保一張"
+      ],
+      "updatedAt": "2026-12-25T07:40:37+08:00"
+    },
+    "XDZ": {
+      "code": "XDZ",
+      "name": "富邦人壽分齡守護重大疾病暨特定傷病健康保險",
+      "isRider": false,
+      "terms": [
+        {
+          "insuranceTerm": "90歲屆滿",
+          "paymentTerm": "同保險年期"
+        }
+      ],
+      "ageRange": {
+        "min": 20,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 10,
+        "max": 100,
+        "notes": "以萬元為單位。同一被保險人投保本險及其他重大疾病險，累計最高保額應≦1,500萬元。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "適用條件：要保人與被保險人須為同一人",
+        "要保書及應備文件：限使用『富邦人壽不分紅人壽保險要保書(步數記錄型商品適用)』及保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【人壽保險】及【健康保險】告知事項",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "附加附約：本商品不可附加附約",
+        "為便於客戶接收 APP 下載邀請函、步數上傳相關提醒及「健康檢查」報告繳交通知，請務必於要保書填寫被保險人行動電話",
+        "依職業分類表中，壽險或傷害險不承保之職業，本險種亦不承保"
+      ],
+      "updatedAt": "2026-12-25T07:40:50+08:00"
+    },
+    "XLX4": {
+      "code": "XLX4",
+      "name": "富邦人壽真享福平準終身壽險",
+      "isRider": false,
+      "terms": [
+        "6年期",
+        "10年期",
+        "20年期"
+      ],
+      "ageRange": {
+        "min": 0,
+        "max": 70,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 30,
+        "max": 2000,
+        "notes": "最低保額30萬元。累計本險種最高保額：0歲~15歲≦1,000萬元(以千元為單位)；16歲以上≦2,000萬元(以千元為單位)。"
+      },
+      "pairingRules": [],
+      "highlights": [
+        "繳費年期與投保年齡：6年期為0歲～70歲；10年期、20年期為0歲～65歲",
+        "保險年期為終身",
+        "繳別：年繳、半年繳、季繳、月繳",
+        "未滿15足歲同一被保險人累計本公司及產、壽險同業之壽險及傷害險最高總保額為2,000萬元",
+        "未滿15足歲累計喪葬費用保險金額不可超過遺產及贈與稅法第十七條扣除額之一半（113年為69萬元）",
+        "附加附約以投保金額1倍計算附約可附加額度",
+        "通算保額係數為1"
+      ],
+      "updatedAt": "2026-12-25T07:40:57+08:00"
+    },
+    "XTW1": {
+      "code": "XTW1",
+      "name": "富邦人壽安享定期壽險",
+      "isRider": false,
+      "terms": [
+        {
+          "paymentPeriod": "10年期",
+          "coveragePeriod": "10年期",
+          "minAge": 15,
+          "maxAge": 60
+        },
+        {
+          "paymentPeriod": "15年期",
+          "coveragePeriod": "15年期",
+          "minAge": 15,
+          "maxAge": 60
+        },
+        {
+          "paymentPeriod": "20年期",
+          "coveragePeriod": "20年期",
+          "minAge": 15,
+          "maxAge": 60
+        },
+        {
+          "paymentPeriod": "25年期",
+          "coveragePeriod": "25年期",
+          "minAge": 15,
+          "maxAge": 55
+        },
+        {
+          "paymentPeriod": "30年期",
+          "coveragePeriod": "30年期",
+          "minAge": 15,
+          "maxAge": 50
+        }
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 60,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 2000,
+        "notes": "最低保額50萬元(以萬元為單位)。累計『富邦人壽安享定期壽險』各險種代號(XTW、XTW1)最高保額≦2,000萬元(以萬元為單位)。"
+      },
+      "pairingRules": [
+        {
+          "type": "rider_restriction",
+          "condition": "不得附加『定期壽險附約』",
+          "thresholdAmount": null,
+          "requirement": "不可附加定期壽險附約",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_restriction",
+          "condition": "不得附加『終身型附約』",
+          "thresholdAmount": null,
+          "requirement": "不可附加終身型附約",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_restriction",
+          "condition": "不得附加 HSNA、HSNB、HSNC、HSND",
+          "thresholdAmount": null,
+          "requirement": "不可附加 HSNA、HSNB、HSNC、HSND",
+          "severity": "reject"
+        },
+        {
+          "type": "rider_amount_limit",
+          "condition": "以投保金額『1 倍』計算附約可附加額度",
+          "thresholdAmount": null,
+          "requirement": "附約可附加額度上限為本險投保金額之1倍",
+          "severity": "warn"
+        },
+        {
+          "type": "rider_term_limit",
+          "condition": "附加附約之保險年期不得超過本商品之保險年期",
+          "thresholdAmount": null,
+          "requirement": "附約之保險年期不得超過主約保險年期",
+          "severity": "reject"
+        }
+      ],
+      "highlights": [
+        "繳別：年繳、半年繳、季繳、月繳",
+        "銷售通路：全通路",
+        "要保書健康告知範圍應填寫【壽險部份】告知事項",
+        "本商品通算保額係數：1"
+      ],
+      "updatedAt": "2026-12-25T07:41:07+08:00"
+    },
+    "XTY": {
+      "code": "XTY",
+      "name": "富邦人壽樂溢定期壽險附約",
+      "isRider": true,
+      "terms": [
+        "10年期",
+        "20年期",
+        "30年期",
+        "50歲滿期",
+        "55歲滿期",
+        "60歲滿期",
+        "65歲滿期"
+      ],
+      "ageRange": {
+        "min": 15,
+        "max": 65,
+        "maxRenewal": null
+      },
+      "occClasses": [],
+      "amount": {
+        "unit": "萬元",
+        "min": 50,
+        "max": 2000,
+        "notes": "累計本險種最高保額2,000萬元(以萬元為單位)。單件不可超過主契約保額10倍，但累計保額小於或等於500萬元時，可不受主契約保額10倍之限制。"
+      },
+      "pairingRules": [
+        {
+          "type": "main_policy_requirement",
+          "condition": "同一保單",
+          "thresholdAmount": null,
+          "requirement": "僅可選擇單一定期壽險附約附加",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "定期壽險主約",
+          "thresholdAmount": null,
+          "requirement": "不可附加於定期壽險主約",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "投資型商品",
+          "thresholdAmount": null,
+          "requirement": "不可附加於投資型商品",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "保險年期",
+          "thresholdAmount": null,
+          "requirement": "本附約保險年期不可超過主契約保險年期",
+          "severity": "warn"
+        },
+        {
+          "type": "main_policy_requirement",
+          "condition": "被保險人對象",
+          "thresholdAmount": null,
+          "requirement": "本附約限主契約被保險人附加",
+          "severity": "warn"
+        }
+      ],
+      "highlights": [
+        "銷售通路：全通路",
+        "應備文件：保險契約審閱期間確認聲明書",
+        "要保書健康告知範圍：應填寫【壽險部份】告知事項",
+        "各年期投保年齡：10年期及20年期為15足歲～65歲；30年期為15足歲～55歲；50歲滿期為20歲～44歲；55歲滿期為25歲～49歲；60歲滿期為30歲～54歲；65歲滿期為35歲～59歲",
+        "本商品通算保額係數：1"
+      ],
+      "updatedAt": "2026-12-25T07:41:17+08:00"
+    }
+  }
+}
