@@ -794,6 +794,7 @@
             <div id="csModalGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums"></div>
 
             <!-- Missing Premium Warning & Footer Note -->
+            <div id="csRulesWarn" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-[11px] text-rose-900 space-y-1"></div>
             <div id="csMissingWarn" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-stone-400 pt-1">
               <span>※ 僅供保費試算參考，實際保費與承保規則以保險公司正式核保及保單條款為準。</span>
@@ -1219,8 +1220,7 @@
       });
       // Sort: 主約壽險 first, then others A-Z
       rows.sort((a, b) => {
-        if (a.category === "主約壽險" && b.category !== "主約壽險") return -1;
-        if (b.category === "主約壽險" && a.category !== "主約壽險") return 1;
+        const ar=isRid({code:a.baseCode,category:a.category,name:a.name})?1:0,br=isRid({code:b.baseCode,category:b.category,name:b.name})?1:0;if(ar!==br)return ar-br;
         return a.code.localeCompare(b.code, "en");
       });
 
@@ -1294,7 +1294,7 @@
             <td class="py-2.5 pl-3 pr-2">
               <div class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}" title="${dotTitle}"></span>
-                <span class="${r.category === "主約壽險" ? "text-indigo-950 font-bold" : "text-stone-800"}">${r.name}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${isRid({code:r.baseCode,category:r.category,name:r.name})?"bg-sky-100 text-sky-800":"bg-indigo-700 text-white"}">${isRid({code:r.baseCode,category:r.category,name:r.name})?"附約":"主約"}</span><span class="${!isRid({code:r.baseCode,category:r.category,name:r.name}) ? "text-indigo-950 font-bold" : "text-stone-800"}">${r.name}</span>
               </div>
             </td>
             <td class="py-2.5 px-2 text-center"><span class="px-1.5 py-0.5 rounded bg-stone-800 text-white text-[11px] font-bold">${r.code}</span></td>
@@ -1337,7 +1337,7 @@
         grid.appendChild(card);
       });
 
-      if (warn) {
+      const rw=document.getElementById("csRulesWarn");if(rw){const ws=[];rows.forEach(r=>{const ro=dynamicRuleTable[r.baseCode];if(!ro)return;const ag=Number(state.clientAge);if(ro.ageRange){if(typeof ro.ageRange.min==="number"&&ag<ro.ageRange.min)ws.push(`${r.code}：投保年齡下限 ${ro.ageRange.min} 歲`);if(typeof ro.ageRange.max==="number"&&ag>ro.ageRange.max)ws.push(`${r.code}：投保年齡上限 ${ro.ageRange.max} 歲`);}if(ro.amount&&r.amount>0){if(typeof ro.amount.min==="number"&&r.amount<ro.amount.min)ws.push(`${r.code}：保額低於下限 ${ro.amount.min}${ro.amount.unit||""}`);if(typeof ro.amount.max==="number"&&r.amount>ro.amount.max)ws.push(`${r.code}：保額超過上限 ${ro.amount.max}${ro.amount.unit||""}`);}(ro.pairingRules||[]).forEach(pr=>{if(typeof pr.thresholdAmount==="number"&&r.amount>pr.thresholdAmount)ws.push(`${r.code}（${pr.condition}）：${pr.requirement}`);});});rw.innerHTML=ws.length?"<b>⚠️ 官方投保／保額規則提醒：</b><br>"+ws.join("<br>"):"";rw.classList.toggle("hidden",!ws.length);}if (warn) {
         if (missingList.length > 0) {
           warn.textContent = `⚠️ ${missingList.join("、")} 尚無「${state.clientAge}歲／${sex}／${occ}類」的官方費率表，請於左側該商品列手動填入年繳保費，或上傳建議書截圖／PDF 自動帶入。`;
           warn.classList.remove("hidden");
@@ -2658,9 +2658,7 @@
       allProds.forEach(p => {
         if (state.riders[p.code] && state.riders[p.code].enabled) listedProductCodes.add(p.code);
       });
-      const visibleProds = (isAdmin && adminShowAllProducts)
-        ? allProds
-        : allProds.filter(p => listedProductCodes.has(p.code));
+      const visibleProds=((isAdmin&&adminShowAllProducts)?allProds:allProds.filter(p=>listedProductCodes.has(p.code))).slice().sort((a,b)=>(isRid(a)?1:0)-(isRid(b)?1:0));
 
       if (visibleProds.length === 0) {
         container.innerHTML = `
@@ -2715,7 +2713,7 @@
           e.stopPropagation();
           openClauseModal(prod);
         });
-        topLine.appendChild(codeSpan);
+        const rb=document.createElement("span");rb.className=isRid(prod)?"text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0":"text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-700 text-white shrink-0";rb.textContent=isRid(prod)?"附約":"主約";topLine.appendChild(rb);topLine.appendChild(codeSpan);
         topLine.appendChild(nameSpan);
         topLine.appendChild(clauseBtn);
         const hintDiv = document.createElement("div");
@@ -4952,7 +4950,7 @@ ${JSON.stringify(knownList)}
     if (location.protocol === "http:" || location.protocol === "https:") {
       const ghM = location.hostname.match(/^([^.]+)\.github\.io$/i);
       const rSeg = location.pathname.split("/").filter(Boolean)[0] || "";
-      const ruUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rules.json?t=${Date.now()}`:`./rules.json?t=${Date.now()}`;fetch(ruUrl).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules)dynamicRuleTable=j.rules;}).catch(()=>{});const rUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}`:`./rates.json?t=${Date.now()}`;
+      const ruUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rules.json?t=${Date.now()}`:`./rules.json?t=${Date.now()}`;fetch(ruUrl).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules){dynamicRuleTable=j.rules;buildRiderControls();renderAll();}}).catch(()=>{});const rUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}`:`./rates.json?t=${Date.now()}`;
       fetch(rUrl).then(r => r.ok ? r.json() : null).then(j => {
         if (j && j.meta && typeof j.meta === "object") {
           Object.entries(j.meta).forEach(([c, info]) => {
