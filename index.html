@@ -3018,6 +3018,7 @@
       }
       renderMedicalStagesSvg(values);
       renderContractPanel();
+      document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方費率":(f.source==="manual"?"手動/建議書":"待填保費");}});
 
       const tbody = document.getElementById("breakdownBody");
       tbody.innerHTML = "";
