@@ -60,6 +60,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="btnClientPresentMode" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">客戶簡報模式</button>
         <button id="btnPresetLuo" type="button"
           class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-800 hover:bg-indigo-100 border border-indigo-200 transition">
           範例：Evans (50歲)
@@ -107,7 +108,7 @@
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Left Column: Input Controls -->
-    <section class="lg:col-span-5 space-y-4">
+    <section id="leftControlCol" class="lg:col-span-5 space-y-4">
       <!-- Upload Proposal Screenshot / PDF Card (Partner Feature - Zero Key Needed) -->
       <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -361,14 +362,15 @@
       </div>
 
       <!-- Admin-Only Calculation Rules & Passcode Card (Hidden in Partner Mode) -->
-      <div id="adminRulesCard" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-4 shadow-sm space-y-4">
+      <div id="adminRulesCard" class="hidden bg-white rounded-2xl border-2 border-indigo-200 px-4 py-3 shadow-sm">
+        <details class="group">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-bold text-indigo-950 select-none">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-4 rounded-full bg-emerald-600 inline-block"></span>公版預設加總規則＆管理員設定</span>
+            <span class="text-xs font-medium text-indigo-700 group-open:hidden">展開 ▼</span>
+            <span class="text-xs font-medium text-indigo-700 hidden group-open:inline">收合 ▲</span>
+          </summary>
+          <div class="mt-3 pt-3 border-t border-indigo-100 space-y-4">
         <div>
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-indigo-950 flex items-center gap-2">
-              <span class="w-1.5 h-4 rounded-full bg-emerald-600 inline-block"></span>
-              公版預設加總規則（僅管理員可修改發佈）
-            </h2>
-          </div>
           <div class="space-y-2.5 text-sm">
             <label class="flex items-start gap-2.5 cursor-pointer">
               <input id="optSumSurgery" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-stone-300 text-indigo-700 focus:ring-indigo-500" />
@@ -481,6 +483,8 @@
             </button>
           </div>
         </div>
+          </div>
+        </details>
       </div>
 
       <!-- Manual Override Accordion -->
@@ -529,7 +533,8 @@
     </section>
 
     <!-- Right Column: Live Preview & Export -->
-    <section class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+    <section id="rightDisplayCol" class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+      <div id="presentSummaryBar" class="hidden bg-indigo-950 text-white rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"></div>
       <!-- Action Bar -->
       <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-wrap">
@@ -1360,7 +1365,7 @@
         grid.appendChild(card);
       });
 
-      const rw=document.getElementById("csRulesWarn");if(rw){const ev=evaluateAllRules();rw.innerHTML=ev.global.length?"<b>⚠️ 官方投保／搭配規則檢核提醒：</b><br>"+ev.global.join("<br>"):"";rw.classList.toggle("hidden",!ev.global.length);document.querySelectorAll("[data-rw]").forEach(el=>{const c=el.getAttribute("data-rw"),ms=ev.byCode[c]||[];el.textContent=ms.length?"⚠️ "+ms.join("；"):"";el.classList.toggle("hidden",!ms.length);});}if (warn) {
+      if(typeof isClientPresentMode!=="undefined"&&isClientPresentMode&&typeof updatePresentSummaryBar==="function")updatePresentSummaryBar();const rw=document.getElementById("csRulesWarn");if(rw){const ev=evaluateAllRules();rw.innerHTML=ev.global.length?"<b>⚠️ 官方投保／搭配規則檢核提醒：</b><br>"+ev.global.join("<br>"):"";rw.classList.toggle("hidden",!ev.global.length);document.querySelectorAll("[data-rw]").forEach(el=>{const c=el.getAttribute("data-rw"),ms=ev.byCode[c]||[];el.textContent=ms.length?"⚠️ "+ms.join("；"):"";el.classList.toggle("hidden",!ms.length);});}if (warn) {
         if (missingList.length > 0) {
           warn.textContent = `⚠️ ${missingList.join("、")} 尚無「${state.clientAge}歲／${sex}／${occ}類」的官方費率表，請於左側該商品列手動填入年繳保費，或上傳建議書截圖／PDF 自動帶入。`;
           warn.classList.remove("hidden");
@@ -4375,6 +4380,48 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
     });
 
     // Admin login / lock
+    let isClientPresentMode = false;
+    function updatePresentSummaryBar() {
+      const bar = document.getElementById("presentSummaryBar");
+      if (!bar) return;
+      const name = (state.clientName || "客戶").trim(), sex = state.clientSex || "男", occ = state.clientOccClass || 1;
+      const { modes } = computeContractSchedule();
+      const mains = getEnabledMains();
+      const pills = mains.map((m, i) => {
+        const cnt = getEnabledProds().filter(p => isRid(p) && state.riders[p.code].parentMain === m.code).length;
+        return `<span class="px-2 py-0.5 rounded-full bg-indigo-800/90 border border-indigo-600 text-[11px] font-bold">主約${cnNum(i)} ${m.code}${cnt ? `＋${cnt}附約` : ""}</span>`;
+      }).join("");
+      const ann = modes.annual ? modes.annual.discPer : 0;
+      const mon = modes.monthly ? modes.monthly.discPer : 0;
+      bar.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><span class="font-extrabold text-amber-300">${name}｜${sex}｜${state.clientAge}歲｜${occ}類</span>${pills}</div><div class="flex items-center gap-3 font-bold"><span>優惠年繳 <span class="text-amber-300 text-base">$${fmtMoney(ann)}</span></span><span class="text-indigo-200">月繳約 $${fmtMoney(mon)}</span></div>`;
+    }
+    function setClientPresentMode(on) {
+      isClientPresentMode = !!on;
+      const lc = document.getElementById("leftControlCol"), rc = document.getElementById("rightDisplayCol");
+      const bar = document.getElementById("presentSummaryBar"), btn = document.getElementById("btnClientPresentMode");
+      if (lc) lc.classList.toggle("hidden", isClientPresentMode);
+      if (rc) {
+        rc.classList.toggle("lg:col-span-7", !isClientPresentMode);
+        rc.classList.toggle("lg:sticky", !isClientPresentMode);
+        rc.classList.toggle("lg:top-20", !isClientPresentMode);
+        rc.classList.toggle("lg:col-span-12", isClientPresentMode);
+        rc.classList.toggle("max-w-5xl", isClientPresentMode);
+        rc.classList.toggle("mx-auto", isClientPresentMode);
+        rc.classList.toggle("w-full", isClientPresentMode);
+      }
+      if (bar) { bar.classList.toggle("hidden", !isClientPresentMode); if (isClientPresentMode) updatePresentSummaryBar(); }
+      ["btnPresetLuo", "btnClearAll", "btnAdminToggle"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", isClientPresentMode); });
+      const ab = document.getElementById("adminBanner");
+      if (ab) ab.classList.toggle("hidden", isClientPresentMode || !isAdmin);
+      if (btn) {
+        btn.textContent = isClientPresentMode ? "退出簡報 (ESC)" : "客戶簡報模式";
+        btn.className = isClientPresentMode
+          ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm transition"
+          : "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition";
+      }
+    }
+    document.getElementById("btnClientPresentMode")?.addEventListener("click", () => setClientPresentMode(!isClientPresentMode));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && isClientPresentMode) setClientPresentMode(false); });
     document.getElementById("btnAdminToggle").addEventListener("click", () => {
       if (isAdmin) {
         isAdmin = false;
