@@ -229,7 +229,7 @@
           <button type="button" data-cat="意外" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">意外</button>
           <button type="button" data-cat="主約壽險" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">主約壽險</button>
         </div>
-        <div class="flex flex-wrap gap-1.5 text-[11px]"><select id="selSaleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">銷售：全部</option><option value="active">現售</option><option value="discontinued">停售</option></select><select id="selRoleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">主附：全部</option><option value="main">主約</option><option value="rider">附約</option></select><span id="mainPairHint" class="hidden self-center px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-semibold border border-indigo-200"></span></div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]"><select id="selSaleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">銷售：全部</option><option value="active">現售</option><option value="discontinued">停售</option></select><select id="selRoleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">主附：全部</option><option value="main">主約</option><option value="rider">附約</option></select><div id="mainPairHint" class="hidden flex flex-wrap items-center gap-1 text-[11px]"></div></div>
 
         <!-- Search & Quick Add Product Box -->
         <div class="relative">
@@ -1218,9 +1218,18 @@
         const info = getEffectivePremium(prod);
         if (info) rows.push(info);
       });
-      // Sort: 主約壽險 first, then others A-Z
+      syncParentMains();
+      const mainsOrder = getEnabledMains().map(m => m.code);
+      rows.forEach(r => {
+        const isR = isRid({code:r.baseCode,category:r.category,name:r.name});
+        r.isRider = isR;
+        r.parentMain = isR ? ((state.riders[r.baseCode] && state.riders[r.baseCode].parentMain) || mainsOrder[0] || "") : r.baseCode;
+        r.groupIdx = mainsOrder.indexOf(r.parentMain);
+        if (r.groupIdx < 0) r.groupIdx = 999;
+      });
       rows.sort((a, b) => {
-        const ar=isRid({code:a.baseCode,category:a.category,name:a.name})?1:0,br=isRid({code:b.baseCode,category:b.category,name:b.name})?1:0;if(ar!==br)return ar-br;
+        if (a.groupIdx !== b.groupIdx) return a.groupIdx - b.groupIdx;
+        if (a.isRider !== b.isRider) return a.isRider ? 1 : -1;
         return a.code.localeCompare(b.code, "en");
       });
 
@@ -1283,7 +1292,21 @@
       if (rows.length === 0) {
         body.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-stone-400">尚未加入任何商品，請於左側選擇商品或上傳建議書</td></tr>`;
       } else {
+        let lastGrp = -1;
+        const grpTotals = {};
+        rows.forEach(x => {
+          const d = activePayMode === "annual" ? x.discounted : Math.round(x.discounted * pmCfg.factor);
+          grpTotals[x.groupIdx] = (grpTotals[x.groupIdx] || 0) + d;
+        });
+        const grpCount = new Set(rows.filter(x => x.groupIdx < 999).map(x => x.groupIdx)).size;
         rows.forEach(r => {
+          if (grpCount >= 1 && r.groupIdx !== lastGrp && r.groupIdx < 999) {
+            lastGrp = r.groupIdx;
+            const gh = document.createElement("tr");
+            gh.className = "bg-indigo-900/5 border-t border-indigo-200";
+            gh.innerHTML = `<td colspan="8" class="py-1 px-3 text-[11px] font-bold text-indigo-900"><div class="flex items-center justify-between"><span>主約${cnNum(r.groupIdx)}｜${r.parentMain}</span><span class="text-indigo-700">本組小計：$${fmtMoney(grpTotals[r.groupIdx] || 0)}</span></div></td>`;
+            body.appendChild(gh);
+          }
           const dispOrig = activePayMode === "annual" ? r.annual : Math.round(r.annual * pmCfg.factor);
           const dispDisc = activePayMode === "annual" ? r.discounted : Math.round(r.discounted * pmCfg.factor);
           const dotColor = r.source === "official" ? "bg-emerald-500" : (r.source === "manual" ? "bg-amber-400" : "bg-stone-300");
@@ -1332,7 +1355,7 @@
         card.addEventListener("click", () => {
           activePayMode = mk;
           syncPayModeUI();
-          renderContractPanel(); document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方費率":(f.source==="manual"?"手動/建議書":"待填保費");}});
+          renderContractPanel(); document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方":(f.source==="manual"?"手動":"待填");}});
         });
         grid.appendChild(card);
       });
@@ -2333,7 +2356,42 @@
       showToast("已匯出 products.json（上傳至網站目錄即可同步全團隊）");
     }
 
-    let activeSearchCat="ALL",dynamicRuleTable={};
+    let activeSearchCat="ALL",dynamicRuleTable={},activeTargetMain="";
+const cnNum=i=>["一","二","三","四","五","六","七","八","九","十"][i]||String(i+1);
+const getEnabledMains=()=>getAllProducts().filter(x=>state.riders[x.code]&&state.riders[x.code].enabled&&!isRid(x));
+const syncParentMains=()=>{
+  const ms=getEnabledMains(),mCodes=ms.map(m=>m.code);
+  if(!mCodes.includes(activeTargetMain))activeTargetMain=mCodes[0]||"";
+  getAllProducts().forEach(p=>{
+    const st=state.riders[p.code];
+    if(!st||!st.enabled||!isRid(p))return;
+    if(!st.parentMain||!mCodes.includes(st.parentMain)){
+      const okM=ms.find(m=>compat(p,[m]));
+      st.parentMain=(okM&&okM.code)||activeTargetMain||"";
+    }
+  });
+};
+const getRiderMains=prod=>{
+  const ms=getEnabledMains();if(!ms.length)return [];
+  const pm=state.riders[prod.code]&&state.riders[prod.code].parentMain;
+  const hit=pm?ms.find(m=>m.code===pm):null;
+  return hit?[hit]:[ms[0]];
+};
+const renderMainTargetBar=()=>{
+  const ph=document.getElementById("mainPairHint");if(!ph)return;
+  syncParentMains();const ms=getEnabledMains();
+  ph.classList.toggle("hidden",!ms.length);
+  if(!ms.length){ph.innerHTML="";return;}
+  ph.innerHTML=`<span class="text-stone-500 font-medium">附約掛到:</span>`+ms.map((m,i)=>{
+    const act=m.code===activeTargetMain;
+    return `<button type="button" data-tm="${m.code}" class="px-2 py-0.5 rounded-full border font-bold transition ${act?"bg-indigo-700 text-white border-indigo-700":"bg-indigo-50 text-indigo-800 border-indigo-200 hover:bg-indigo-100"}">主約${cnNum(i)} ${m.code}</button>`;
+  }).join("");
+  ph.querySelectorAll("[data-tm]").forEach(btn=>btn.addEventListener("click",()=>{
+    activeTargetMain=btn.getAttribute("data-tm");
+    renderMainTargetBar();
+    renderProductSearchDropdown((document.getElementById("inputProductSearch")||{}).value||"",true);
+  }));
+};
 const isDisc=p=>["CWR3","OLA"].includes(p.code)||String(p.name||"").includes("停售");
 const isRid=p=>dynamicRuleTable[p.code]&&typeof dynamicRuleTable[p.code].isRider==="boolean"?dynamicRuleTable[p.code].isRider:(p.category!=="主約壽險"&&(String(p.name||"").includes("附約")||String(p.name||"").includes("附加條款")));
 const getEnabledProds=()=>getAllProducts().filter(x=>state.riders[x.code]&&state.riders[x.code].enabled);
@@ -2391,7 +2449,7 @@ pMin=hasHsv?5:10;if(!hasHsv)minReason="（5萬須同時附加HSV實支實付）"
 if(ag<=15&&pMax>1000){pMax=1000;maxReason="（0~15歲最高1,000萬）";}
 }
 if(isRid(prod)){
-const mains=en.filter(x=>!isRid(x)&&!isMainNoRider(x));
+const mains=getRiderMains(prod).filter(x=>!isMainNoRider(x));
 if(mains.length){
 const mq=mains.reduce((mx,m)=>Math.max(mx,getMainQuotaWan(m)),0);
 if(c==="SDL"&&mq>0){const cap=Math.max(50,mq);if(cap<pMax){pMax=cap;maxReason=`（保額＞50萬須≦主約換算額度${mq}萬）`;}}
@@ -2437,7 +2495,7 @@ const {pMin,pMax,minReason,maxReason}=getProductBounds(p);
 if(pMin>0&&amt<pMin)add(c,`保額低於下限 ${pMin}${p.unit}${minReason}`);
 if(pMax<99999&&amt>pMax)add(c,`保額超過上限 ${pMax}${p.unit}${maxReason}`);
 }
-if(isRid(p)&&mains.length){const pm=checkPairReason(p,mains);if(pm)add(c,pm);}
+if(isRid(p)&&mains.length){const pm=checkPairReason(p,getRiderMains(p));if(pm)add(c,pm);}
 if(c==="TMR"&&!enCodes.has("ADG"))add(c,"附加 TMR 須同時投保 ADG");
 if((c==="CMR"||c==="CNR")&&!["SDG","SDH","SDJ","SDF","SDM","SDN","SDO","CWR4","PCC5","HSV","HSV1","HSV2","HSV3","HSY1","HSY2"].some(k=>enCodes.has(k)))add(c,"須與指定主/附約（如 CWR4、PCC5、HSV、SDG/SDH 等）同時搭售");
 if(c==="ADG"&&ag<15)add(c,"未滿15足歲須已投保含喪葬費用商品始得投保");
@@ -2459,7 +2517,7 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       const dd = document.getElementById("productSearchDropdown");
       if (!dd) return;
       const q = (queryText || "").trim().toLowerCase();
-      const sf=(document.getElementById("selSaleFilter")||{}).value||"ALL",rf=(document.getElementById("selRoleFilter")||{}).value||"ALL",ms=getAllProducts().filter(x=>state.riders[x.code]&&state.riders[x.code].enabled&&!isRid(x));const ph=document.getElementById("mainPairHint");if(ph){ph.classList.toggle("hidden",!ms.length);ph.textContent=ms.length?`已選主約:${ms.map(m=>m.code).join(",")}`:"";}if(!q&&!forceOpen&&activeSearchCat==="ALL"&&sf==="ALL"&&rf==="ALL"){
+      syncParentMains();renderMainTargetBar();const sf=(document.getElementById("selSaleFilter")||{}).value||"ALL",rf=(document.getElementById("selRoleFilter")||{}).value||"ALL",allMs=getEnabledMains(),tgtM=allMs.find(m=>m.code===activeTargetMain)||allMs[0],ms=tgtM?[tgtM]:[];if(!q&&!forceOpen&&activeSearchCat==="ALL"&&sf==="ALL"&&rf==="ALL"){
         dd.classList.add("hidden");
         dd.innerHTML = "";
         return;
@@ -2514,7 +2572,7 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
         btn.addEventListener("mousedown", e => {
           e.preventDefault();
           ensureRidersSynced();
-          state.riders[prod.code].enabled = true; clampOneProd(prod,true); reclampAllEnabled(prod.code);
+          state.riders[prod.code].enabled = true; if(isRid(prod)){syncParentMains();state.riders[prod.code].parentMain=activeTargetMain;}else{activeTargetMain=prod.code;} clampOneProd(prod,true); reclampAllEnabled(prod.code);
           document.getElementById("inputProductSearch").value = "";
           dd.classList.add("hidden");
           buildRiderControls();
@@ -2764,272 +2822,196 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
 
     function buildRiderControls() {
       ensureRidersSynced();
+      syncParentMains();
+      renderMainTargetBar();
       const container = document.getElementById("riderListContainer");
       container.innerHTML = "";
-
       const toggleAllBtn = document.getElementById("btnToggleShowAll");
       if (toggleAllBtn) {
         toggleAllBtn.classList.toggle("hidden", !isAdmin);
         toggleAllBtn.textContent = adminShowAllProducts ? "只看已選商品" : "顯示全部商品庫";
       }
-
       const allProds = getAllProducts();
-      // Sync any enabled product into listedProductCodes so it always displays
-      allProds.forEach(p => {
-        if (state.riders[p.code] && state.riders[p.code].enabled) listedProductCodes.add(p.code);
-      });
-      const visibleProds=((isAdmin&&adminShowAllProducts)?allProds:allProds.filter(p=>listedProductCodes.has(p.code))).slice().sort((a,b)=>(isRid(a)?1:0)-(isRid(b)?1:0));
-
+      allProds.forEach(p => { if (state.riders[p.code] && state.riders[p.code].enabled) listedProductCodes.add(p.code); });
+      const visibleProds = (isAdmin && adminShowAllProducts) ? allProds : allProds.filter(p => listedProductCodes.has(p.code));
       if (visibleProds.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-xl border border-dashed border-stone-200 bg-stone-50/60 px-3 py-4 text-center text-xs text-stone-500 leading-relaxed">
-            尚未加入任何商品。<br/>
-            請於上方<strong>輸入商品代號／名稱</strong>搜尋加入，或直接<strong>上傳建議書截圖／PDF</strong>自動帶入。
-          </div>
-        `;
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-stone-200 bg-stone-50/60 px-3 py-4 text-center text-xs text-stone-500 leading-relaxed">尚未加入任何商品。<br/>請於上方<strong>輸入商品代號／名稱</strong>搜尋加入，或直接<strong>上傳建議書截圖／PDF</strong>自動帶入。</div>`;
         return;
       }
-
-      visibleProds.forEach(prod => {
-        const st = state.riders[prod.code];
-        const isCustom = !!prod.isCustom;
+      const enabledMains = getEnabledMains();
+      const buildCard = (prod, isChildRider) => {
+        const st = state.riders[prod.code], isCustom = !!prod.isCustom;
         const row = document.createElement("div");
-        row.className = `rounded-xl border p-2.5 transition ${
-          st.enabled ? "bg-indigo-50/40 border-indigo-200" : "bg-stone-50/70 border-stone-200 opacity-80"
-        }`;
-
+        row.className = `rounded-lg border px-2 py-1.5 transition ${st.enabled ? (isChildRider ? "bg-white border-indigo-100" : "bg-indigo-50/60 border-indigo-200") : "bg-stone-50/70 border-stone-200 opacity-75"}`;
         const top = document.createElement("div");
-        top.className = "flex items-center justify-between gap-2";
-
+        top.className = "flex items-center justify-between gap-1.5";
         const leftLabel = document.createElement("label");
-        leftLabel.className = "flex items-center gap-2 cursor-pointer min-w-0 flex-1";
+        leftLabel.className = "flex items-center gap-1.5 cursor-pointer min-w-0 flex-1";
         const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = st.enabled;
-        cb.className = "h-4 w-4 rounded border-stone-300 text-indigo-700 focus:ring-indigo-500 shrink-0";
+        cb.type = "checkbox"; cb.checked = st.enabled;
+        cb.className = "h-3.5 w-3.5 rounded border-stone-300 text-indigo-700 focus:ring-indigo-500 shrink-0";
         cb.addEventListener("change", () => {
-          state.riders[prod.code].enabled = cb.checked; if(cb.checked)clampOneProd(prod,false); reclampAllEnabled(prod.code);
-          buildRiderControls();
-          renderAll();
+          state.riders[prod.code].enabled = cb.checked;
+          if (cb.checked) {
+            if (isRid(prod)) { syncParentMains(); state.riders[prod.code].parentMain = activeTargetMain; }
+            else { activeTargetMain = prod.code; }
+            clampOneProd(prod, false);
+          }
+          reclampAllEnabled(prod.code); buildRiderControls(); renderAll();
         });
-
-        const titleWrap = document.createElement("div");
-        titleWrap.className = "min-w-0";
         const topLine = document.createElement("div");
-        topLine.className = "flex items-center gap-1.5 flex-wrap";
+        topLine.className = "flex items-center gap-1 min-w-0 flex-1";
+        const rb = document.createElement("span");
+        rb.className = isRid(prod) ? "text-[10px] font-bold px-1 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0" : "text-[10px] font-bold px-1 py-0.5 rounded bg-indigo-700 text-white shrink-0";
+        rb.textContent = isRid(prod) ? "附約" : "主約";
         const codeSpan = document.createElement("span");
-        codeSpan.className = "text-xs font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white";
+        codeSpan.className = "text-[11px] font-bold px-1.5 py-0.5 rounded bg-stone-800 text-white shrink-0";
         codeSpan.textContent = prod.code;
         const nameSpan = document.createElement("span");
-        nameSpan.className = "text-sm font-semibold text-stone-900 truncate";
+        nameSpan.className = "text-xs font-semibold text-stone-900 truncate";
         nameSpan.textContent = prod.name;
+        if (prod.hint) nameSpan.title = prod.hint;
         const clauseBtn = document.createElement("button");
-        clauseBtn.type = "button";
-        clauseBtn.textContent = "條款";
-        clauseBtn.title = "查看系統給付明細與官方條款連結";
-        clauseBtn.className = "text-[11px] px-1.5 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium shrink-0 transition";
-        clauseBtn.addEventListener("click", (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          openClauseModal(prod);
-        });
-        const rb=document.createElement("span");rb.className=isRid(prod)?"text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0":"text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-700 text-white shrink-0";rb.textContent=isRid(prod)?"附約":"主約";topLine.appendChild(rb);topLine.appendChild(codeSpan);
-        topLine.appendChild(nameSpan);
-        topLine.appendChild(clauseBtn);
-        const hintDiv = document.createElement("div");
-        hintDiv.className = "text-[11px] text-stone-500 truncate";
-        hintDiv.textContent = prod.hint || "";
-        titleWrap.appendChild(topLine);
-        titleWrap.appendChild(hintDiv);
-        leftLabel.appendChild(cb);
-        leftLabel.appendChild(titleWrap);
-
+        clauseBtn.type = "button"; clauseBtn.textContent = "條款"; clauseBtn.title = "查看系統給付明細與官方條款連結";
+        clauseBtn.className = "text-[10px] px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium shrink-0 transition";
+        clauseBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openClauseModal(prod); });
+        topLine.appendChild(rb); topLine.appendChild(codeSpan); topLine.appendChild(nameSpan); topLine.appendChild(clauseBtn);
+        leftLabel.appendChild(cb); leftLabel.appendChild(topLine);
         const rightCtrl = document.createElement("div");
-        rightCtrl.className = "flex items-center gap-1.5 shrink-0";
-
+        rightCtrl.className = "flex items-center gap-1 shrink-0";
         if (isCustom && isAdmin) {
           const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.textContent = "編輯";
-          editBtn.className = "text-[11px] px-2 py-1 rounded-md bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium";
+          editBtn.type = "button"; editBtn.textContent = "編"; editBtn.title = "編輯商品參數";
+          editBtn.className = "text-[10px] px-1.5 py-0.5 rounded bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-medium";
           editBtn.addEventListener("click", () => openProductModal(prod));
           rightCtrl.appendChild(editBtn);
         }
-
         if (prod.type === "select") {
           const sel = document.createElement("select");
           sel.disabled = !st.enabled;
-          sel.className = "rounded-lg border border-stone-300 bg-white px-2 py-1.5 text-xs font-medium text-stone-800 disabled:bg-stone-100 disabled:text-stone-400";
+          sel.className = "rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-xs font-medium text-stone-800 disabled:bg-stone-100 disabled:text-stone-400";
           prod.options.forEach(opt => {
-            const o = document.createElement("option");
-            o.value = opt.value;
-            o.textContent = opt.label;
+            const o = document.createElement("option"); o.value = opt.value; o.textContent = opt.label;
             if (Number(st.amount) === opt.value) o.selected = true;
             sel.appendChild(o);
           });
-          sel.addEventListener("change", () => {
-            state.riders[prod.code].amount = Number(sel.value);
-            renderAll();
-          });
+          sel.addEventListener("change", () => { state.riders[prod.code].amount = Number(sel.value); renderAll(); });
           rightCtrl.appendChild(sel);
         } else {
-          const inp = document.createElement("input");
-          inp.type = "number";
-          const bnd=getProductBounds(prod);
-          inp.min=bnd.pMin;inp.max=bnd.pMax;
-          inp.step=String(prod.unit||"").includes("萬")?1:(prod.step||1);
-          inp.value=st.amount;inp.disabled=!st.enabled;
-          inp.className="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 disabled:bg-stone-100 disabled:text-stone-400 focus:outline-none focus:ring-2 focus:ring-indigo-500";
-          inp.title=`官方投保範圍：${bnd.pMin} ~ ${bnd.pMax} ${prod.unit}${bnd.maxReason||bnd.minReason}`;
-          inp.addEventListener("input",()=>{state.riders[prod.code].amount=Number(inp.value)||0;renderAll();});
-          inp.addEventListener("change",()=>{
-            state.riders[prod.code].amount=Number(inp.value)||0;
-            if(clampOneProd(prod,false))inp.value=state.riders[prod.code].amount;
-            if(!isRid(prod)&&reclampAllEnabled(prod.code))buildRiderControls();
+          const inp = document.createElement("input"); inp.type = "number";
+          const bnd = getProductBounds(prod);
+          inp.min = bnd.pMin; inp.max = bnd.pMax;
+          inp.step = String(prod.unit || "").includes("萬") ? 1 : (prod.step || 1);
+          inp.value = st.amount; inp.disabled = !st.enabled;
+          inp.className = "w-16 rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-right text-xs font-bold text-stone-900 disabled:bg-stone-100 disabled:text-stone-400 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+          inp.title = `官方投保範圍：${bnd.pMin} ~ ${bnd.pMax} ${prod.unit}${bnd.maxReason || bnd.minReason}`;
+          inp.addEventListener("input", () => { state.riders[prod.code].amount = Number(inp.value) || 0; renderAll(); });
+          inp.addEventListener("change", () => {
+            state.riders[prod.code].amount = Number(inp.value) || 0;
+            if (clampOneProd(prod, false)) inp.value = state.riders[prod.code].amount;
+            if (!isRid(prod) && reclampAllEnabled(prod.code)) buildRiderControls();
             renderAll();
           });
           const unitSpan = document.createElement("span");
-          unitSpan.className = "text-xs text-stone-500 w-8";
-          unitSpan.textContent = prod.unit;
-          rightCtrl.appendChild(inp);
-          rightCtrl.appendChild(unitSpan);
+          unitSpan.className = "text-[11px] text-stone-500"; unitSpan.textContent = prod.unit;
+          rightCtrl.appendChild(inp); rightCtrl.appendChild(unitSpan);
         }
-
         if (!(isAdmin && adminShowAllProducts)) {
           const rmBtn = document.createElement("button");
-          rmBtn.type = "button";
-          rmBtn.title = "從清單移除此商品";
-          rmBtn.textContent = "×";
-          rmBtn.className = "ml-0.5 w-6 h-6 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-base font-bold transition";
+          rmBtn.type = "button"; rmBtn.title = "移除此商品"; rmBtn.textContent = "×";
+          rmBtn.className = "w-5 h-5 rounded text-stone-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-sm font-bold transition";
           rmBtn.addEventListener("click", () => {
-            state.riders[prod.code].enabled = false;
-            listedProductCodes.delete(prod.code); reclampAllEnabled(prod.code);
-            buildRiderControls();
-            renderAll();
+            state.riders[prod.code].enabled = false; listedProductCodes.delete(prod.code);
+            reclampAllEnabled(prod.code); buildRiderControls(); renderAll();
           });
           rightCtrl.appendChild(rmBtn);
         }
-
-        top.appendChild(leftLabel);
-        top.appendChild(rightCtrl);
-        row.appendChild(top);const rwInline=document.createElement("div");rwInline.setAttribute("data-rw",prod.code);rwInline.className="hidden mt-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-medium text-rose-700";row.appendChild(rwInline);
-
+        top.appendChild(leftLabel); top.appendChild(rightCtrl); row.appendChild(top);
+        const rwInline = document.createElement("div");
+        rwInline.setAttribute("data-rw", prod.code);
+        rwInline.className = "hidden mt-1 px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[10px] font-medium text-rose-700";
+        row.appendChild(rwInline);
         if (st.enabled && canSeeContractFeature()) {
           ensureRiderMeta(prod.code, prod);
           const premInfo = getEffectivePremium(prod);
           const subBar = document.createElement("div");
-          subBar.className = "mt-2 pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]";
-
-          const leftMeta = document.createElement("div");
-          leftMeta.className = "flex items-center gap-1.5 flex-wrap";
-
-          // Term selector
+          subBar.className = "mt-1 pt-1 border-t border-indigo-100/80 flex items-center justify-between gap-1 text-[10px] whitespace-nowrap overflow-x-auto";
+          const leftMeta = document.createElement("div"); leftMeta.className = "flex items-center gap-1";
           const termSel = document.createElement("select");
-          termSel.className = "rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-[11px] font-semibold text-stone-700";
+          termSel.className = "rounded border border-stone-300 bg-white px-1 py-0.5 text-[10px] font-semibold text-stone-700";
           termSel.title = "繳費年期";
           const opts = [...getTermOptionsForProduct(prod)];
           if (st.term && !opts.includes(st.term)) opts.unshift(st.term);
-          opts.forEach(t => {
-            const o = document.createElement("option");
-            o.value = t;
-            o.textContent = `年期:${t}`;
-            if (st.term === t) o.selected = true;
-            termSel.appendChild(o);
-          });
-          termSel.addEventListener("change", () => {
-            st.term = termSel.value;
-            st.manualAnnual = null;
-            st.manualBaseAmt = null;
-            buildRiderControls();
-            renderAll();
-          });
+          opts.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; if (st.term === t) o.selected = true; termSel.appendChild(o); });
+          termSel.addEventListener("change", () => { st.term = termSel.value; st.manualAnnual = null; st.manualBaseAmt = null; buildRiderControls(); renderAll(); });
           leftMeta.appendChild(termSel);
-
-          // Annual premium input (auto-filled if official rate exists, editable if manual)
           const premWrap = document.createElement("label");
-          premWrap.className = "inline-flex items-center gap-1 text-stone-600";
-          premWrap.innerHTML = `<span>年繳$</span>`;
+          premWrap.className = "inline-flex items-center gap-0.5 text-stone-600"; premWrap.innerHTML = `<span>$</span>`;
           const premInp = document.createElement("input");
-          premInp.type = "number";
-          premInp.min = "0";
-          premInp.step = "1";
-          premInp.placeholder = "輸入保費";
-          premInp.setAttribute("data-rp", prod.code); premInp.value = premInfo && premInfo.annual > 0 ? premInfo.annual : "";
-          premInp.className = "w-20 rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-right font-semibold text-stone-900 focus:outline-none focus:ring-1 focus:ring-indigo-500";
+          premInp.type = "number"; premInp.min = "0"; premInp.step = "1"; premInp.placeholder = "保費";
+          premInp.setAttribute("data-rp", prod.code);
+          premInp.value = premInfo && premInfo.annual > 0 ? premInfo.annual : "";
+          premInp.className = "w-16 rounded border border-stone-300 bg-white px-1 py-0.5 text-right text-[11px] font-semibold text-stone-900 focus:outline-none focus:ring-1 focus:ring-indigo-500";
           premInp.addEventListener("change", () => {
             const v = Number(premInp.value);
-            if (Number.isFinite(v) && v > 0) {
-              st.manualAnnual = Math.round(v);
-              st.manualBaseAmt = Number(st.amount) || 1;
-            } else {
-              st.manualAnnual = null;
-              st.manualBaseAmt = null;
-            }
-            buildRiderControls();
-            renderAll();
+            if (Number.isFinite(v) && v > 0) { st.manualAnnual = Math.round(v); st.manualBaseAmt = Number(st.amount) || 1; }
+            else { st.manualAnnual = null; st.manualBaseAmt = null; }
+            buildRiderControls(); renderAll();
           });
-          premWrap.appendChild(premInp);
-          leftMeta.appendChild(premWrap);
-
-          // Source badge
+          premWrap.appendChild(premInp); leftMeta.appendChild(premWrap);
           const srcBadge = document.createElement("span"); srcBadge.setAttribute("data-rb", prod.code);
-          if (premInfo && premInfo.source === "official") {
-            srcBadge.className = "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[10px]";
-            srcBadge.textContent = "官方費率";
-          } else if (premInfo && premInfo.source === "manual") {
-            srcBadge.className = "px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]";
-            srcBadge.textContent = "手動/建議書";
-          } else {
-            srcBadge.className = "px-1.5 py-0.5 rounded bg-stone-200/80 text-stone-500 font-medium text-[10px]";
-            srcBadge.textContent = "待填保費";
-          }
+          if (premInfo && premInfo.source === "official") { srcBadge.className = "px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[10px]"; srcBadge.textContent = "官方"; }
+          else if (premInfo && premInfo.source === "manual") { srcBadge.className = "px-1 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold text-[10px]"; srcBadge.textContent = "手動"; }
+          else { srcBadge.className = "px-1 py-0.5 rounded bg-stone-200/80 text-stone-500 font-medium text-[10px]"; srcBadge.textContent = "待填"; }
           leftMeta.appendChild(srcBadge);
-
-          const rightMeta = document.createElement("div");
-          rightMeta.className = "flex items-center gap-1.5";
-          const discWrap = document.createElement("label");
-          discWrap.className = "inline-flex items-center gap-0.5 text-stone-500";
-          discWrap.innerHTML = `<span>優</span>`;
-          const discInp = document.createElement("input");
-          discInp.type = "number";
-          discInp.min = "0";
-          discInp.max = "20";
-          discInp.step = "0.5";
-          discInp.value = st.discPct ?? 1;
-          discInp.className = "w-11 rounded-md border border-stone-300 bg-white px-1 py-0.5 text-right text-stone-800 font-medium";
-          discInp.addEventListener("input", () => {
-            st.discPct = Math.max(0, Number(discInp.value) || 0);
-            renderAll();
-          });
-          discWrap.appendChild(discInp);
-          discWrap.appendChild(document.createTextNode("%"));
-          rightMeta.appendChild(discWrap);
-
-          const hpWrap = document.createElement("label");
-          hpWrap.className = "inline-flex items-center gap-0.5 text-stone-500";
-          hpWrap.innerHTML = `<span>高</span>`;
-          const hpInp = document.createElement("input");
-          hpInp.type = "number";
-          hpInp.min = "0";
-          hpInp.max = "20";
-          hpInp.step = "0.5";
-          hpInp.value = st.highPremPct ?? 0;
-          hpInp.className = "w-11 rounded-md border border-stone-300 bg-white px-1 py-0.5 text-right text-stone-800 font-medium";
-          hpInp.addEventListener("input", () => {
-            st.highPremPct = Math.max(0, Number(hpInp.value) || 0);
-            renderAll();
-          });
-          hpWrap.appendChild(hpInp);
-          hpWrap.appendChild(document.createTextNode("%"));
-          rightMeta.appendChild(hpWrap);
-
-          subBar.appendChild(leftMeta);
-          subBar.appendChild(rightMeta);
-          row.appendChild(subBar);
+          if (isRid(prod) && enabledMains.length >= 2) {
+            const pSel = document.createElement("select");
+            pSel.title = "切換附加於哪一份主約";
+            pSel.className = "rounded border border-indigo-200 bg-indigo-50 px-1 py-0.5 text-[10px] font-bold text-indigo-800";
+            enabledMains.forEach((m, idx) => { const o = document.createElement("option"); o.value = m.code; o.textContent = `掛:主約${cnNum(idx)}(${m.code})`; if (st.parentMain === m.code) o.selected = true; pSel.appendChild(o); });
+            pSel.addEventListener("change", () => { st.parentMain = pSel.value; clampOneProd(prod, false); buildRiderControls(); renderAll(); });
+            leftMeta.appendChild(pSel);
+          }
+          const rightMeta = document.createElement("div"); rightMeta.className = "flex items-center gap-1 shrink-0";
+          const discWrap = document.createElement("label"); discWrap.className = "inline-flex items-center gap-0.5 text-stone-500"; discWrap.innerHTML = `<span>優</span>`;
+          const discInp = document.createElement("input"); discInp.type = "number"; discInp.min = "0"; discInp.max = "20"; discInp.step = "0.5"; discInp.value = st.discPct ?? 1;
+          discInp.className = "w-9 rounded border border-stone-300 bg-white px-0.5 py-0.5 text-right text-[10px] text-stone-800 font-medium";
+          discInp.addEventListener("input", () => { st.discPct = Math.max(0, Number(discInp.value) || 0); renderAll(); });
+          discWrap.appendChild(discInp); discWrap.appendChild(document.createTextNode("%")); rightMeta.appendChild(discWrap);
+          const hpWrap = document.createElement("label"); hpWrap.className = "inline-flex items-center gap-0.5 text-stone-500"; hpWrap.innerHTML = `<span>高</span>`;
+          const hpInp = document.createElement("input"); hpInp.type = "number"; hpInp.min = "0"; hpInp.max = "20"; hpInp.step = "0.5"; hpInp.value = st.highPremPct ?? 0;
+          hpInp.className = "w-9 rounded border border-stone-300 bg-white px-0.5 py-0.5 text-right text-[10px] text-stone-800 font-medium";
+          hpInp.addEventListener("input", () => { st.highPremPct = Math.max(0, Number(hpInp.value) || 0); renderAll(); });
+          hpWrap.appendChild(hpInp); hpWrap.appendChild(document.createTextNode("%")); rightMeta.appendChild(hpWrap);
+          subBar.appendChild(leftMeta); subBar.appendChild(rightMeta); row.appendChild(subBar);
         }
-
-        container.appendChild(row);
+        return row;
+      };
+      const renderedCodes = new Set();
+      enabledMains.forEach((m, idx) => {
+        const grp = document.createElement("div");
+        grp.className = "rounded-xl border border-indigo-200/90 bg-indigo-50/20 p-1.5 space-y-1.5";
+        const myRiders = visibleProds.filter(p => state.riders[p.code] && state.riders[p.code].enabled && isRid(p) && state.riders[p.code].parentMain === m.code);
+        const grpAnnual = [m, ...myRiders].reduce((sum, pr) => { const f = getEffectivePremium(pr); return sum + (f && f.discounted > 0 ? f.discounted : 0); }, 0);
+        const hdr = document.createElement("div");
+        hdr.className = "flex items-center justify-between px-1.5 py-0.5 text-[11px]";
+        hdr.innerHTML = `<span class="font-extrabold text-indigo-900">主約${cnNum(idx)}｜${m.code}（含 ${myRiders.length} 項附約）</span><div class="flex items-center gap-1.5"><span class="font-bold text-indigo-700">${grpAnnual > 0 ? "小計 $" + fmtMoney(grpAnnual) : ""}</span><button type="button" class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold hover:bg-indigo-700">＋加附約</button></div>`;
+        hdr.querySelector("button").addEventListener("click", () => {
+          activeTargetMain = m.code;
+          const rf = document.getElementById("selRoleFilter"); if (rf) rf.value = "rider";
+          renderMainTargetBar();
+          const si = document.getElementById("inputProductSearch");
+          if (si) { si.focus(); renderProductSearchDropdown(si.value || "", true); }
+        });
+        grp.appendChild(hdr); grp.appendChild(buildCard(m, false)); renderedCodes.add(m.code);
+        if (myRiders.length) {
+          const rBox = document.createElement("div"); rBox.className = "pl-2.5 border-l-2 border-indigo-200 space-y-1";
+          myRiders.forEach(r => { rBox.appendChild(buildCard(r, true)); renderedCodes.add(r.code); });
+          grp.appendChild(rBox);
+        }
+        container.appendChild(grp);
       });
+      visibleProds.filter(p => !renderedCodes.has(p.code)).sort((a, b) => (isRid(a) ? 1 : 0) - (isRid(b) ? 1 : 0)).forEach(p => container.appendChild(buildCard(p, false)));
     }
 
     function buildOverrideInputs() {
@@ -3121,7 +3103,7 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       }
       renderMedicalStagesSvg(values);
       renderContractPanel();
-      document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方費率":(f.source==="manual"?"手動/建議書":"待填保費");}});
+      document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方":(f.source==="manual"?"手動":"待填");}});
 
       const tbody = document.getElementById("breakdownBody");
       tbody.innerHTML = "";
