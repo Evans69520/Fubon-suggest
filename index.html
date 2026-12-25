@@ -1337,7 +1337,7 @@
         grid.appendChild(card);
       });
 
-      const rw=document.getElementById("csRulesWarn");if(rw){const ws=[];rows.forEach(r=>{const ro=dynamicRuleTable[r.baseCode];if(!ro)return;const ag=Number(state.clientAge);if(ro.ageRange){if(typeof ro.ageRange.min==="number"&&ag<ro.ageRange.min)ws.push(`${r.code}：投保年齡下限 ${ro.ageRange.min} 歲`);if(typeof ro.ageRange.max==="number"&&ag>ro.ageRange.max)ws.push(`${r.code}：投保年齡上限 ${ro.ageRange.max} 歲`);}if(ro.amount&&r.amount>0){if(typeof ro.amount.min==="number"&&r.amount<ro.amount.min)ws.push(`${r.code}：保額低於下限 ${ro.amount.min}${ro.amount.unit||""}`);if(typeof ro.amount.max==="number"&&r.amount>ro.amount.max)ws.push(`${r.code}：保額超過上限 ${ro.amount.max}${ro.amount.unit||""}`);}(ro.pairingRules||[]).forEach(pr=>{if(typeof pr.thresholdAmount==="number"&&r.amount>pr.thresholdAmount)ws.push(`${r.code}（${pr.condition}）：${pr.requirement}`);});});rw.innerHTML=ws.length?"<b>⚠️ 官方投保／保額規則提醒：</b><br>"+ws.join("<br>"):"";rw.classList.toggle("hidden",!ws.length);}if (warn) {
+      const rw=document.getElementById("csRulesWarn");if(rw){const ev=evaluateAllRules();rw.innerHTML=ev.global.length?"<b>⚠️ 官方投保／搭配規則檢核提醒：</b><br>"+ev.global.join("<br>"):"";rw.classList.toggle("hidden",!ev.global.length);document.querySelectorAll("[data-rw]").forEach(el=>{const c=el.getAttribute("data-rw"),ms=ev.byCode[c]||[];el.textContent=ms.length?"⚠️ "+ms.join("；"):"";el.classList.toggle("hidden",!ms.length);});}if (warn) {
         if (missingList.length > 0) {
           warn.textContent = `⚠️ ${missingList.join("、")} 尚無「${state.clientAge}歲／${sex}／${occ}類」的官方費率表，請於左側該商品列手動填入年繳保費，或上傳建議書截圖／PDF 自動帶入。`;
           warn.classList.remove("hidden");
@@ -2333,9 +2333,129 @@
       showToast("已匯出 products.json（上傳至網站目錄即可同步全團隊）");
     }
 
-    let activeSearchCat="ALL",dynamicRuleTable={};const isDisc=p=>["CWR3","OLA"].includes(p.code)||String(p.name||"").includes("停售");const isRid=p=>dynamicRuleTable[p.code]&&typeof dynamicRuleTable[p.code].isRider==="boolean"?dynamicRuleTable[p.code].isRider:(p.category!=="主約壽險"&&(String(p.name||"").includes("附約")||String(p.name||"").includes("附加條款")));const compat=(r,ms)=>{if(!ms.length||!isRid(r))return 1;const rr=(dynamicRuleTable[r.code]||{}).pairingRules||[];return !rr.some(x=>String(x.requirement||"").includes("終身型主約")&&!ms.some(m=>String(m.name||"").includes("終身")));};
-
-    function renderProductSearchDropdown(queryText, forceOpen = false) {
+    let activeSearchCat="ALL",dynamicRuleTable={};
+const isDisc=p=>["CWR3","OLA"].includes(p.code)||String(p.name||"").includes("停售");
+const isRid=p=>dynamicRuleTable[p.code]&&typeof dynamicRuleTable[p.code].isRider==="boolean"?dynamicRuleTable[p.code].isRider:(p.category!=="主約壽險"&&(String(p.name||"").includes("附約")||String(p.name||"").includes("附加條款")));
+const getEnabledProds=()=>getAllProducts().filter(x=>state.riders[x.code]&&state.riders[x.code].enabled);
+const getRuleTxt=c=>{const ro=dynamicRuleTable[c];if(!ro)return "";return [...(ro.highlights||[]),...(ro.pairingRules||[]).map(x=>`${x.condition||""} ${x.requirement||""}`),(ro.amount&&ro.amount.notes)||""].join(" ");};
+const getMainQuotaWan=m=>{
+if(!m||!state.riders[m.code])return 0;
+const amt=Number(state.riders[m.code].amount)||0;if(amt<=0)return 0;
+const ro=dynamicRuleTable[m.code]||{},txt=getRuleTxt(m.code),u=String((ro.amount&&ro.amount.unit)||m.unit||"");
+if(m.code==="HAC1")return 10;
+if(/70\s*倍/.test(txt))return amt*70;
+if(/100\s*倍/.test(txt))return u==="元"?(amt*100/10000):(amt*100);
+if(u.includes("萬"))return amt;
+return u==="元"?amt/10000:amt;
+};
+const isMainNoRider=m=>/不可附加附約/.test(getRuleTxt(m.code));
+const checkPairReason=(r,ms)=>{
+if(!ms.length||!isRid(r))return "";
+if(ms.every(isMainNoRider))return `已選主約（${ms.map(m=>m.code).join("、")}）不可附加附約`;
+const okMs=ms.filter(m=>!isMainNoRider(m)),c=r.code,rTxt=getRuleTxt(c);
+const ok=okMs.some(m=>{
+const mc=m.code,mn=String(m.name||"");
+if(["SDP","SDH","SDN"].includes(mc)&&!["ADG","ADH","TMR","XTY","CMR","CNR","HTA"].includes(c))return false;
+if(mc==="SDKA"&&!["AOR","CLR"].includes(c))return false;
+if(mc==="HIY1"&&!["HLR2","HTA"].includes(c))return false;
+if(["SPV1","SPV5"].includes(mc)&&!["ADG","ADM","TMR"].includes(c))return false;
+if(["SDG","SDJ"].includes(mc)&&["UCR","SWZ","SDL"].includes(c))return false;
+if(mc==="SWB5"&&["WPD2","UCR","SWZ"].includes(c))return false;
+if(["CIA","CIB"].includes(mc)&&(r.category==="防癌"||/防癌/.test(r.name||"")))return false;
+if(mc==="XTW1"&&(c==="XTY"||/終身/.test(r.name||"")||/^HSN[A-D]$/.test(c)))return false;
+if(c==="ADN"&&mc!=="LTP")return false;
+if(c==="HLR2"&&!["HIY1","HJF"].includes(mc))return false;
+if(["FDE","FDF","FDG"].includes(c)&&!String(((dynamicRuleTable[mc]||{}).amount||{}).unit||"").includes("美元"))return false;
+if(c==="SDL"&&(!mn.includes("終身")||["SDG","SDH","SDJ","SDKA","SDN","SDP"].includes(mc)||/重大傷病|投資/.test(mn)))return false;
+if(["CWR3","CWR4","PCC5"].includes(c)&&(!mn.includes("終身")||["CIA","CIB","CLQ","CLW"].includes(mc)||/防癌|癌症|投資/.test(mn)))return false;
+if(c==="LTU"&&(!mn.includes("終身")||/年金|投資/.test(mn)))return false;
+if(c==="XTY"&&/定期壽險|投資/.test(mn))return false;
+if(rTxt.includes("僅可附加於終身型主約")&&!mn.includes("終身"))return false;
+return true;
+});
+return ok?"":`與已選主約（${ms.map(m=>m.code).join("、")}）依官方投保規則不相容`;
+};
+const compat=(r,ms)=>!checkPairReason(r,ms);
+const getProductBounds=prod=>{
+const c=prod.code,ro=dynamicRuleTable[c];
+let pMin=Number(prod.min)||0,pMax=Number(prod.max)||99999,minReason="",maxReason="";
+if(ro&&ro.amount){
+const ru=String(ro.amount.unit||""),pu=String(prod.unit||"");
+const sameU=(ru.includes("萬")&&pu.includes("萬"))||(ru===pu)||((ru==="計劃"||ru==="單位")&&(pu==="計劃"||pu==="單位"));
+if(sameU){if(typeof ro.amount.min==="number")pMin=ro.amount.min;if(typeof ro.amount.max==="number")pMax=ro.amount.max;}
+}
+const en=getEnabledProds(),enCodes=new Set(en.map(x=>x.code)),ag=Number(state.clientAge)||0;
+if(c==="XWS5"){
+const hasHsv=["HSV","HSV1","HSV2","HSV3"].some(k=>enCodes.has(k));
+pMin=hasHsv?5:10;if(!hasHsv)minReason="（5萬須同時附加HSV實支實付）";
+if(ag<=15&&pMax>1000){pMax=1000;maxReason="（0~15歲最高1,000萬）";}
+}
+if(isRid(prod)){
+const mains=en.filter(x=>!isRid(x)&&!isMainNoRider(x));
+if(mains.length){
+const mq=mains.reduce((mx,m)=>Math.max(mx,getMainQuotaWan(m)),0);
+if(c==="SDL"&&mq>0){const cap=Math.max(50,mq);if(cap<pMax){pMax=cap;maxReason=`（保額＞50萬須≦主約換算額度${mq}萬）`;}}
+else if(c==="FDG"&&mq>0){const cap=Math.max(2,mq);if(cap<pMax){pMax=cap;maxReason=`（保額＞2萬美元須≦主約額度${mq}萬）`;}}
+else if(c==="ADH"&&mq>0){const cap=Math.floor(mq*5);if(cap<pMax){pMax=cap;maxReason=`（不得超過主約換算額度5倍：${cap}萬）`;}}
+else if(c==="LTU"&&mq>0){const lm=mains.find(m=>["LTP","LTQ","LTS","LTV"].includes(m.code)||/長期照顧|長照/.test(m.name||""));const cap=lm?Math.floor((Number(state.riders[lm.code].amount)||0)*2):Math.floor(mq/10);if(cap>0&&cap<pMax){pMax=cap;maxReason=lm?`（長照主約上限2倍：${cap}萬）`:`（非長照主約上限1/10：${cap}萬）`;}}
+}}
+return {pMin,pMax,minReason,maxReason};
+};
+const clampOneProd=(prod,silent)=>{
+if(!prod||prod.type==="select")return false;
+const st=state.riders[prod.code];if(!st||!st.enabled)return false;
+let v=Number(st.amount)||0;const {pMin,pMax,minReason,maxReason}=getProductBounds(prod);
+if(v>pMax){st.amount=pMax;if(!silent)showToast(`「${prod.code}」投保上限為 ${pMax} ${prod.unit}${maxReason}，已自動調整`);return true;}
+if(v>0&&pMin>0&&v<pMin&&pMin<=pMax){st.amount=pMin;if(!silent)showToast(`「${prod.code}」最低投保為 ${pMin} ${prod.unit}${minReason}，已自動調整`);return true;}
+return false;
+};
+const reclampAllEnabled=skip=>{
+const msgs=[];
+getEnabledProds().forEach(pr=>{
+if(pr.code===skip||pr.type==="select")return;
+const b=Number(state.riders[pr.code].amount)||0,{pMin,pMax,minReason,maxReason}=getProductBounds(pr);
+if(b>pMax){state.riders[pr.code].amount=pMax;msgs.push(`${pr.code}→${pMax}${pr.unit}${maxReason}`);}
+else if(b>0&&pMin>0&&b<pMin&&pMin<=pMax){state.riders[pr.code].amount=pMin;msgs.push(`${pr.code}→${pMin}${pr.unit}${minReason}`);}
+});
+if(msgs.length)showToast(`依主附約規則自動調整：${msgs.join("、")}`);
+return msgs.length>0;
+};
+const evaluateAllRules=()=>{
+const en=getEnabledProds(),enCodes=new Set(en.map(x=>x.code)),mains=en.filter(x=>!isRid(x));
+const ag=Number(state.clientAge)||0,occ=Number(state.clientOccClass)||1,byCode={},global=[];
+const add=(c,m)=>{if(!byCode[c])byCode[c]=[];byCode[c].push(m);global.push(`${c}：${m}`);};
+let hospD=0,accD=0,ciW=0;
+en.forEach(p=>{
+const c=p.code,ro=dynamicRuleTable[c],amt=Number(state.riders[c].amount)||0;
+if(ro&&ro.ageRange){
+if(typeof ro.ageRange.min==="number"&&ag<ro.ageRange.min)add(c,`投保年齡下限 ${ro.ageRange.min} 歲（目前 ${ag} 歲）`);
+if(typeof ro.ageRange.max==="number"&&ag>ro.ageRange.max)add(c,`投保年齡上限 ${ro.ageRange.max} 歲（目前 ${ag} 歲）`);
+}
+if(ro&&Array.isArray(ro.occClasses)&&ro.occClasses.length&&!ro.occClasses.includes(occ))add(c,`僅承保職業等級 ${ro.occClasses.join("、")} 類（目前 ${occ} 類）`);
+if(p.type!=="select"&&amt>0){
+const {pMin,pMax,minReason,maxReason}=getProductBounds(p);
+if(pMin>0&&amt<pMin)add(c,`保額低於下限 ${pMin}${p.unit}${minReason}`);
+if(pMax<99999&&amt>pMax)add(c,`保額超過上限 ${pMax}${p.unit}${maxReason}`);
+}
+if(isRid(p)&&mains.length){const pm=checkPairReason(p,mains);if(pm)add(c,pm);}
+if(c==="TMR"&&!enCodes.has("ADG"))add(c,"附加 TMR 須同時投保 ADG");
+if((c==="CMR"||c==="CNR")&&!["SDG","SDH","SDJ","SDF","SDM","SDN","SDO","CWR4","PCC5","HSV","HSV1","HSV2","HSV3","HSY1","HSY2"].some(k=>enCodes.has(k)))add(c,"須與指定主/附約（如 CWR4、PCC5、HSV、SDG/SDH 等）同時搭售");
+if(c==="ADG"&&ag<15)add(c,"未滿15足歲須已投保含喪葬費用商品始得投保");
+if(c==="FDE"&&enCodes.has("FDF"))add(c,"不可與 FDF 附加於同一主約");
+if((c==="SWZ"||c==="UCR")&&["WPD","WPD1","WPD2"].some(k=>enCodes.has(k)))add(c,"不可與豁免保費附約（WPD/WPD1/WPD2）附加於同一保單");
+if(c==="HTA"&&(enCodes.has("EHC")||enCodes.has("HTR")))add(c,"與 EHC/HTR 排他，不可同時投保");
+if(c==="CLW"&&["CLO","CLS","CMR","CNR","CLUA","CLUB"].some(k=>enCodes.has(k)))add(c,"與已選防癌險衝突，不可重複投保");
+if(c==="HSZ"&&enCodes.has("HSX"))add(c,"已投保 HSX 不可再投保 HSZ");
+if(String(p.unit||"")==="元"&&["HJB3","HJK","HJM","HJJ","HJA4","HJE","HJI","HIY1","HKR5","HLR2","HIZ","HJD","HJL"].includes(c))hospD+=amt;
+if(String(p.unit||"")==="元"&&["ADM","HJJ","HJA4","HJE"].includes(c))accD+=amt;
+if(["SDL","SDH","SDG","SDJ","SDN","SDP","SDKA"].includes(c))ciW+=amt;
+});
+if(hospD>8000)global.push(`累計檢核：住院醫療日額主＋附約合計 ${hospD.toLocaleString()} 元，超過上限 8,000 元`);
+if(accD>5000)global.push(`累計檢核：意外傷害住院日額合計 ${accD.toLocaleString()} 元，超過上限 5,000 元`);
+if(ciW>1500)global.push(`累計檢核：重大傷病累計保額 ${ciW.toLocaleString()} 萬元，超過上限 1,500 萬元`);
+return {byCode,global};
+};
+function renderProductSearchDropdown(queryText, forceOpen = false) {
       const dd = document.getElementById("productSearchDropdown");
       if (!dd) return;
       const q = (queryText || "").trim().toLowerCase();
@@ -2394,7 +2514,7 @@
         btn.addEventListener("mousedown", e => {
           e.preventDefault();
           ensureRidersSynced();
-          state.riders[prod.code].enabled = true;
+          state.riders[prod.code].enabled = true; clampOneProd(prod,true); reclampAllEnabled(prod.code);
           document.getElementById("inputProductSearch").value = "";
           dd.classList.add("hidden");
           buildRiderControls();
@@ -2688,7 +2808,7 @@
         cb.checked = st.enabled;
         cb.className = "h-4 w-4 rounded border-stone-300 text-indigo-700 focus:ring-indigo-500 shrink-0";
         cb.addEventListener("change", () => {
-          state.riders[prod.code].enabled = cb.checked;
+          state.riders[prod.code].enabled = cb.checked; if(cb.checked)clampOneProd(prod,false); reclampAllEnabled(prod.code);
           buildRiderControls();
           renderAll();
         });
@@ -2755,52 +2875,18 @@
         } else {
           const inp = document.createElement("input");
           inp.type = "number";
-          inp.min = prod.min || 0;
-          inp.max = prod.max || 99999;
-          inp.step = String(prod.unit||"").includes("萬") ? 1 : (prod.step||1);
-          inp.value = st.amount;
-          inp.disabled = !st.enabled;
-          inp.className = "w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 disabled:bg-stone-100 disabled:text-stone-400 focus:outline-none focus:ring-2 focus:ring-indigo-500";
-          inp.title = `投保範圍：${prod.min ?? 0} ~ ${prod.max ?? 99999} ${prod.unit}`;
-          inp.addEventListener("input", () => {
-            state.riders[prod.code].amount = Number(inp.value) || 0;
+          const bnd=getProductBounds(prod);
+          inp.min=bnd.pMin;inp.max=bnd.pMax;
+          inp.step=String(prod.unit||"").includes("萬")?1:(prod.step||1);
+          inp.value=st.amount;inp.disabled=!st.enabled;
+          inp.className="w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 disabled:bg-stone-100 disabled:text-stone-400 focus:outline-none focus:ring-2 focus:ring-indigo-500";
+          inp.title=`官方投保範圍：${bnd.pMin} ~ ${bnd.pMax} ${prod.unit}${bnd.maxReason||bnd.minReason}`;
+          inp.addEventListener("input",()=>{state.riders[prod.code].amount=Number(inp.value)||0;renderAll();});
+          inp.addEventListener("change",()=>{
+            state.riders[prod.code].amount=Number(inp.value)||0;
+            if(clampOneProd(prod,false))inp.value=state.riders[prod.code].amount;
+            if(!isRid(prod)&&reclampAllEnabled(prod.code))buildRiderControls();
             renderAll();
-          });
-          inp.addEventListener("change", () => {
-            let v = Number(inp.value) || 0;
-            let pMin = Number(prod.min) || 0, pMax = Number(prod.max) || 99999, capReason = "";
-            const ro = dynamicRuleTable[prod.code];
-            if (ro && ro.amount) {
-              const ru = String(ro.amount.unit || ""), pu = String(prod.unit || "");
-              const sameU = (ru.includes("萬") && pu.includes("萬")) || (ru === pu);
-              if (sameU) {
-                if (typeof ro.amount.min === "number") pMin = Math.max(pMin, ro.amount.min);
-                if (typeof ro.amount.max === "number") pMax = Math.min(pMax, ro.amount.max);
-              }
-            }
-            if (ro && Array.isArray(ro.pairingRules)) {
-              const mains = getAllProducts().filter(x => state.riders[x.code] && state.riders[x.code].enabled && !isRid(x));
-              const maxMainWan = mains.reduce((mx, m) => Math.max(mx, String(m.unit||"").includes("萬") ? (Number(state.riders[m.code].amount)||0) : 0), 0);
-              ro.pairingRules.forEach(pr => {
-                if (typeof pr.thresholdAmount === "number" && maxMainWan < pr.thresholdAmount && pr.thresholdAmount < pMax) {
-                  pMax = pr.thresholdAmount;
-                  capReason = `（主約額度限制，${pr.condition || ""}）`;
-                }
-              });
-            }
-            if (v > pMax) {
-              v = pMax;
-              inp.value = v;
-              state.riders[prod.code].amount = v;
-              renderAll();
-              showToast(`「${prod.code}」投保上限為 ${pMax} ${prod.unit}${capReason}，已自動調整`);
-            } else if (v > 0 && pMin > 0 && v < pMin) {
-              v = pMin;
-              inp.value = v;
-              state.riders[prod.code].amount = v;
-              renderAll();
-              showToast(`「${prod.code}」最低投保為 ${pMin} ${prod.unit}，已自動調整`);
-            }
           });
           const unitSpan = document.createElement("span");
           unitSpan.className = "text-xs text-stone-500 w-8";
@@ -2817,7 +2903,7 @@
           rmBtn.className = "ml-0.5 w-6 h-6 rounded-md text-stone-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center text-base font-bold transition";
           rmBtn.addEventListener("click", () => {
             state.riders[prod.code].enabled = false;
-            listedProductCodes.delete(prod.code);
+            listedProductCodes.delete(prod.code); reclampAllEnabled(prod.code);
             buildRiderControls();
             renderAll();
           });
@@ -2826,7 +2912,7 @@
 
         top.appendChild(leftLabel);
         top.appendChild(rightCtrl);
-        row.appendChild(top);
+        row.appendChild(top);const rwInline=document.createElement("div");rwInline.setAttribute("data-rw",prod.code);rwInline.className="hidden mt-1.5 px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-medium text-rose-700";row.appendChild(rwInline);
 
         if (st.enabled && canSeeContractFeature()) {
           ensureRiderMeta(prod.code, prod);
