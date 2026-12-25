@@ -2768,14 +2768,32 @@
           });
           inp.addEventListener("change", () => {
             let v = Number(inp.value) || 0;
-            const pMin = Number(prod.min) || 0;
-            const pMax = Number(prod.max) || 99999;
+            let pMin = Number(prod.min) || 0, pMax = Number(prod.max) || 99999, capReason = "";
+            const ro = dynamicRuleTable[prod.code];
+            if (ro && ro.amount) {
+              const ru = String(ro.amount.unit || ""), pu = String(prod.unit || "");
+              const sameU = (ru.includes("萬") && pu.includes("萬")) || (ru === pu);
+              if (sameU) {
+                if (typeof ro.amount.min === "number") pMin = Math.max(pMin, ro.amount.min);
+                if (typeof ro.amount.max === "number") pMax = Math.min(pMax, ro.amount.max);
+              }
+            }
+            if (ro && Array.isArray(ro.pairingRules)) {
+              const mains = getAllProducts().filter(x => state.riders[x.code] && state.riders[x.code].enabled && !isRid(x));
+              const maxMainWan = mains.reduce((mx, m) => Math.max(mx, String(m.unit||"").includes("萬") ? (Number(state.riders[m.code].amount)||0) : 0), 0);
+              ro.pairingRules.forEach(pr => {
+                if (typeof pr.thresholdAmount === "number" && maxMainWan < pr.thresholdAmount && pr.thresholdAmount < pMax) {
+                  pMax = pr.thresholdAmount;
+                  capReason = `（主約額度限制，${pr.condition || ""}）`;
+                }
+              });
+            }
             if (v > pMax) {
               v = pMax;
               inp.value = v;
               state.riders[prod.code].amount = v;
               renderAll();
-              showToast(`「${prod.code}」投保上限為 ${pMax} ${prod.unit}，已自動調整`);
+              showToast(`「${prod.code}」投保上限為 ${pMax} ${prod.unit}${capReason}，已自動調整`);
             } else if (v > 0 && pMin > 0 && v < pMin) {
               v = pMin;
               inp.value = v;
