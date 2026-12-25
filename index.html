@@ -1131,7 +1131,7 @@
     function ensureRiderMeta(code, prod) {
       if (!state.riders[code]) return null;
       const r = state.riders[code];
-      if (!r.term) r.term = getDefaultTermForProduct(prod || { code, category: "醫療" });
+      const po=prod||getAllProducts().find(x=>x.code===code)||{code,category:"醫療"};const oo=getTermOptionsForProduct(po);if(!r.term||(oo.length&&!oo.includes(r.term))){r.term=oo.find(o=>o.replace(/期$/,"")===String(r.term||"").replace(/期$/,""))||oo[0]||getDefaultTermForProduct(po);}
       if (r.discPct === undefined || r.discPct === null) r.discPct = 1;
       if (r.highPremPct === undefined || r.highPremPct === null) r.highPremPct = 0;
       if (r.manualAnnual === undefined) r.manualAnnual = null;
@@ -1331,7 +1331,7 @@
         card.addEventListener("click", () => {
           activePayMode = mk;
           syncPayModeUI();
-          renderContractPanel();
+          renderContractPanel(); document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方費率":(f.source==="manual"?"手動/建議書":"待填保費");}});
         });
         grid.appendChild(card);
       });
@@ -2758,7 +2758,7 @@
           inp.type = "number";
           inp.min = prod.min || 0;
           inp.max = prod.max || 99999;
-          inp.step = prod.step || 1;
+          inp.step = String(prod.unit||"").includes("萬") ? 5 : (prod.step||1);
           inp.value = st.amount;
           inp.disabled = !st.enabled;
           inp.className = "w-20 rounded-lg border border-stone-300 bg-white px-2 py-1 text-right text-sm font-semibold text-stone-900 disabled:bg-stone-100 disabled:text-stone-400 focus:outline-none focus:ring-2 focus:ring-indigo-500";
@@ -2851,7 +2851,7 @@
           premInp.min = "0";
           premInp.step = "1";
           premInp.placeholder = "輸入保費";
-          premInp.value = premInfo && premInfo.annual > 0 ? premInfo.annual : "";
+          premInp.setAttribute("data-rp", prod.code); premInp.value = premInfo && premInfo.annual > 0 ? premInfo.annual : "";
           premInp.className = "w-20 rounded-md border border-stone-300 bg-white px-1.5 py-0.5 text-right font-semibold text-stone-900 focus:outline-none focus:ring-1 focus:ring-indigo-500";
           premInp.addEventListener("change", () => {
             const v = Number(premInp.value);
@@ -2869,7 +2869,7 @@
           leftMeta.appendChild(premWrap);
 
           // Source badge
-          const srcBadge = document.createElement("span");
+          const srcBadge = document.createElement("span"); srcBadge.setAttribute("data-rb", prod.code);
           if (premInfo && premInfo.source === "official") {
             srcBadge.className = "px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold text-[10px]";
             srcBadge.textContent = "官方費率";
@@ -4960,7 +4960,7 @@ ${JSON.stringify(knownList)}
           });
         }
         if (j && j.rates && typeof j.rates === "object") {
-          Object.assign(dynamicRateTable, j.rates);
+          Object.assign(dynamicRateTable, j.rates); getAllProducts().forEach(pr=>{if(state.riders[pr.code]&&state.riders[pr.code].enabled)ensureRiderMeta(pr.code,pr);});
           updateRateBadge();
           buildRiderControls();
           renderAll();
