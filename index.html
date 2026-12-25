@@ -229,6 +229,7 @@
           <button type="button" data-cat="意外" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">意外</button>
           <button type="button" data-cat="主約壽險" class="cat-chip px-2.5 py-1 rounded-full text-[11px] font-semibold bg-stone-100 text-stone-600 hover:bg-amber-50 hover:text-amber-800 transition">主約壽險</button>
         </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px]"><select id="selSaleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">銷售：全部</option><option value="active">現售</option><option value="discontinued">停售</option></select><select id="selRoleFilter" class="rounded-lg border border-stone-300 bg-white px-2 py-1 font-semibold"><option value="ALL">主附：全部</option><option value="main">主約</option><option value="rider">附約</option></select><span id="mainPairHint" class="hidden self-center px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 font-semibold border border-indigo-200"></span></div>
 
         <!-- Search & Quick Add Product Box -->
         <div class="relative">
@@ -2332,19 +2333,19 @@
       showToast("已匯出 products.json（上傳至網站目錄即可同步全團隊）");
     }
 
-    let activeSearchCat = "ALL";
+    let activeSearchCat="ALL",dynamicRuleTable={};const isDisc=p=>["CWR3","OLA"].includes(p.code)||String(p.name||"").includes("停售");const isRid=p=>dynamicRuleTable[p.code]&&typeof dynamicRuleTable[p.code].isRider==="boolean"?dynamicRuleTable[p.code].isRider:(p.category!=="主約壽險"&&(String(p.name||"").includes("附約")||String(p.name||"").includes("附加條款")));const compat=(r,ms)=>{if(!ms.length||!isRid(r))return 1;const rr=(dynamicRuleTable[r.code]||{}).pairingRules||[];return !rr.some(x=>String(x.requirement||"").includes("終身型主約")&&!ms.some(m=>String(m.name||"").includes("終身")));};
 
     function renderProductSearchDropdown(queryText, forceOpen = false) {
       const dd = document.getElementById("productSearchDropdown");
       if (!dd) return;
       const q = (queryText || "").trim().toLowerCase();
-      if (!q && !forceOpen && activeSearchCat === "ALL") {
+      const sf=(document.getElementById("selSaleFilter")||{}).value||"ALL",rf=(document.getElementById("selRoleFilter")||{}).value||"ALL",ms=getAllProducts().filter(x=>state.riders[x.code]&&state.riders[x.code].enabled&&!isRid(x));const ph=document.getElementById("mainPairHint");if(ph){ph.classList.toggle("hidden",!ms.length);ph.textContent=ms.length?`已選主約:${ms.map(m=>m.code).join(",")}`:"";}if(!q&&!forceOpen&&activeSearchCat==="ALL"&&sf==="ALL"&&rf==="ALL"){
         dd.classList.add("hidden");
         dd.innerHTML = "";
         return;
       }
       const matches = getAllProducts().filter(p => {
-        if (activeSearchCat !== "ALL" && (p.category || "") !== activeSearchCat) return false;
+        if(activeSearchCat!=="ALL"&&(p.category||"")!==activeSearchCat)return false;if(sf==="active"&&isDisc(p))return false;if(sf==="discontinued"&&!isDisc(p))return false;if(rf==="main"&&isRid(p))return false;if(rf==="rider"&&!isRid(p))return false;if(ms.length&&isRid(p)&&!compat(p,ms))return false;
         if (!q) return true;
         const hay = `${p.code} ${p.name} ${p.hint || ""} ${p.category || ""}`.toLowerCase();
         return hay.includes(q);
@@ -4417,7 +4418,7 @@
       if (bCon) bCon.className = `contract-feature-el ${canSeeContractFeature() ? "" : "hidden "}${mode === "contract" ? actCls : idleCls}`;
       renderAll();
     }
-    document.getElementById("btnViewCross").addEventListener("click", () => setActiveViewMode("cross"));
+    ["selSaleFilter","selRoleFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>renderProductSearchDropdown((document.getElementById("inputProductSearch")||{}).value||"",true)));document.getElementById("btnViewCross").addEventListener("click", () => setActiveViewMode("cross"));
     document.getElementById("btnViewMedical").addEventListener("click", () => setActiveViewMode("medical"));
     document.getElementById("btnViewContract")?.addEventListener("click", () => setActiveViewMode("contract"));
 
@@ -4951,7 +4952,7 @@ ${JSON.stringify(knownList)}
     if (location.protocol === "http:" || location.protocol === "https:") {
       const ghM = location.hostname.match(/^([^.]+)\.github\.io$/i);
       const rSeg = location.pathname.split("/").filter(Boolean)[0] || "";
-      const rUrl = (ghM && rSeg) ? `https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}` : `./rates.json?t=${Date.now()}`;
+      const ruUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rules.json?t=${Date.now()}`:`./rules.json?t=${Date.now()}`;fetch(ruUrl).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.rules)dynamicRuleTable=j.rules;}).catch(()=>{});const rUrl=(ghM&&rSeg)?`https://raw.githubusercontent.com/${ghM[1]}/${rSeg}/main/rates.json?t=${Date.now()}`:`./rates.json?t=${Date.now()}`;
       fetch(rUrl).then(r => r.ok ? r.json() : null).then(j => {
         if (j && j.meta && typeof j.meta === "object") {
           Object.entries(j.meta).forEach(([c, info]) => {
