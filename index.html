@@ -106,9 +106,9 @@
   </div>
 
   <!-- Main Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <main id="mainWorkspace" class="max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start lg:h-[calc(100vh-4.25rem)] lg:overflow-hidden">
     <!-- Left Column: Input Controls -->
-    <section id="leftControlCol" class="lg:col-span-5 space-y-4">
+    <section id="leftControlCol" class="lg:col-span-5 space-y-3 lg:h-full lg:overflow-y-auto lg:pr-1.5 pb-6">
       <!-- Upload Proposal Screenshot / PDF Card (Partner Feature - Zero Key Needed) -->
       <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -191,16 +191,17 @@
       </div>
 
       <!-- Admin-Only Pending Products Review Queue -->
-      <div id="adminPendingCard" class="hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-bold text-amber-950 flex items-center gap-2">
-            <span class="w-1.5 h-4 rounded-full bg-amber-600 inline-block"></span>
-            新商品待審核區（僅管理員可見）
-          </h2>
-          <span id="pendingCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 項</span>
-        </div>
-        <p class="text-xs text-amber-800 mb-3">以下為自動抓取並由 AI 試算的新商品，確認倍數無誤後點「核准上線」才會開放給夥伴使用。</p>
-        <div id="pendingListContainer" class="space-y-2"></div>
+      <div id="adminPendingCard" class="hidden bg-amber-50/90 rounded-2xl border-2 border-amber-300 px-4 py-2.5 shadow-sm">
+        <details class="group">
+          <summary class="cursor-pointer list-none flex items-center justify-between text-sm font-bold text-amber-950 select-none">
+            <span class="flex items-center gap-2"><span class="w-1.5 h-4 rounded-full bg-amber-600 inline-block"></span>新商品待審核區（僅管理員可見）</span>
+            <span class="flex items-center gap-1.5"><span id="pendingCountBadge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 項</span><span class="text-xs font-medium text-amber-800 group-open:hidden">展開 ▼</span><span class="text-xs font-medium text-amber-800 hidden group-open:inline">收合 ▲</span></span>
+          </summary>
+          <div class="mt-2.5 pt-2.5 border-t border-amber-200/80">
+            <p class="text-xs text-amber-800 mb-2">以下為自動抓取並由 AI 試算的新商品，確認倍數無誤後點「核准上線」才會開放給夥伴使用。</p>
+            <div id="pendingListContainer" class="space-y-2"></div>
+          </div>
+        </details>
       </div>
 
       <!-- Rider Selection Card (Search-to-add; only displays added/uploaded products) -->
@@ -533,7 +534,7 @@
     </section>
 
     <!-- Right Column: Live Preview & Export -->
-    <section id="rightDisplayCol" class="lg:col-span-7 lg:sticky lg:top-20 space-y-4">
+    <section id="rightDisplayCol" class="lg:col-span-7 space-y-3 lg:h-full lg:overflow-y-auto lg:pl-1 pb-6">
       <div id="presentSummaryBar" class="hidden bg-indigo-950 text-white rounded-2xl px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"></div>
       <!-- Action Bar -->
       <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -1152,21 +1153,47 @@
       const age = Number(state.clientAge) || 0;
       const sex = state.clientSex || "男";
       const occ = `${state.clientOccClass || 1}類`;
+      if (prod.code === "TMR") {
+        const b3 = dynamicRateTable[`TMR(前3萬)|${term}|${occ}|ALL`] || dynamicRateTable[`TMR(前3萬)|1年|${occ}|ALL`];
+        const add1 = dynamicRateTable[`TMR(每加1萬)|${term}|${occ}|ALL`] || dynamicRateTable[`TMR(每加1萬)|1年|${occ}|ALL`];
+        if (b3 && Number(b3.rate) > 0) {
+          const extra = Math.max(0, amt - 3);
+          const total = Number(b3.rate) + (add1 && Number(add1.rate) > 0 ? extra * Number(add1.rate) : 0);
+          return { annual: Math.round(total), source: "official" };
+        }
+      }
       const lookupCode = prod.code === "HSV" ? `HSV${amt}` : prod.code;
       const effAmt = prod.code === "HSV" ? 1 : amt;
       const isAcc = ACCIDENT_OCC_CODES.has(prod.code) || prod.category === "意外";
-
       const keysToTry = isAcc
         ? [`${lookupCode}|${term}|${occ}|${age}`, `${lookupCode}|${term}|${occ}|ALL`, `${lookupCode}|${term}|${sex}|${age}`]
         : [`${lookupCode}|${term}|${sex}|${age}`, `${lookupCode}|${term}|ALL|${age}`];
-
       for (const k of keysToTry) {
         const entry = dynamicRateTable[k];
         if (entry && Number(entry.rate) > 0 && Number(entry.base) > 0) {
-          return {
-            annual: Math.round((Number(entry.rate) / Number(entry.base)) * effAmt),
-            source: "official"
-          };
+          return { annual: Math.round((Number(entry.rate) / Number(entry.base)) * effAmt), source: "official" };
+        }
+      }
+      const prefixes = isAcc
+        ? [`${lookupCode}|${term}|${occ}|`, `${lookupCode}|${term}|${sex}|`]
+        : [`${lookupCode}|${term}|${sex}|`, `${lookupCode}|${term}|ALL|`];
+      for (const pfx of prefixes) {
+        const bands = [];
+        for (const k in dynamicRateTable) {
+          if (!k.startsWith(pfx)) continue;
+          const tail = k.slice(pfx.length);
+          if (/^\d+$/.test(tail)) bands.push(Number(tail));
+        }
+        if (bands.length > 0 && bands.length <= 10) {
+          bands.sort((a, b) => a - b);
+          let best = null;
+          for (const b of bands) { if (b <= age) best = b; }
+          if (best !== null) {
+            const entry = dynamicRateTable[pfx + best];
+            if (entry && Number(entry.rate) > 0 && Number(entry.base) > 0) {
+              return { annual: Math.round((Number(entry.rate) / Number(entry.base)) * effAmt), source: "official" };
+            }
+          }
         }
       }
       return null;
@@ -4402,8 +4429,10 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       if (lc) lc.classList.toggle("hidden", isClientPresentMode);
       if (rc) {
         rc.classList.toggle("lg:col-span-7", !isClientPresentMode);
-        rc.classList.toggle("lg:sticky", !isClientPresentMode);
-        rc.classList.toggle("lg:top-20", !isClientPresentMode);
+        rc.classList.toggle("lg:h-full", !isClientPresentMode);
+        rc.classList.toggle("lg:overflow-y-auto", !isClientPresentMode);
+        const mw = document.getElementById("mainWorkspace");
+        if (mw) { mw.classList.toggle("lg:h-[calc(100vh-4.25rem)]", !isClientPresentMode); mw.classList.toggle("lg:overflow-hidden", !isClientPresentMode); }
         rc.classList.toggle("lg:col-span-12", isClientPresentMode);
         rc.classList.toggle("max-w-5xl", isClientPresentMode);
         rc.classList.toggle("mx-auto", isClientPresentMode);
