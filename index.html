@@ -543,6 +543,7 @@
             <button id="btnViewCross" type="button" class="px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition">雙十字圖</button>
             <button id="btnViewMedical" type="button" class="px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">醫療前中後</button>
             <button id="btnViewContract" type="button" class="contract-feature-el hidden px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">契約明細＆保費</button>
+            <button id="btnViewLifetime" type="button" class="contract-feature-el hidden px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">終身保費推估</button>
           </div>
           <span class="text-xs text-stone-400 hidden sm:inline">4:3 投影片比例</span>
         </div>
@@ -806,6 +807,81 @@
               <span>※ 僅供保費試算參考，實際保費與承保規則以保險公司正式核保及保單條款為準。</span>
               <button id="btnCopyContractText" type="button" class="text-indigo-700 hover:underline font-semibold">複製契約明細文字</button>
             </div>
+          </div>
+
+          <!-- Lifetime Premium Projection Panel -->
+          <div id="lifetimeProjectionPanel" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-50/70 border border-indigo-200 rounded-xl px-3 py-2.5 text-xs">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-indigo-950">試算區間：</span>
+                <input id="ltFromAge" type="number" min="0" max="100" class="w-14 rounded-md border border-indigo-300 bg-white px-1.5 py-0.5 text-center font-bold text-indigo-950" />
+                <span class="text-stone-500">歲 ～</span>
+                <input id="ltToAge" type="number" min="0" max="105" class="w-14 rounded-md border border-indigo-300 bg-white px-1.5 py-0.5 text-center font-bold text-indigo-950" />
+                <span class="text-stone-500">歲</span>
+                <div class="flex flex-wrap items-center gap-1 ml-1">
+                  <button type="button" data-ltpreset="20y" class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 font-semibold text-[11px]">前20年</button>
+                  <button type="button" data-ltpreset="65" class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 font-semibold text-[11px]">到65歲</button>
+                  <button type="button" data-ltpreset="75" class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 font-semibold text-[11px]">到75歲</button>
+                  <button type="button" data-ltpreset="80" class="px-2 py-0.5 rounded-md bg-white border border-indigo-200 text-indigo-800 hover:bg-indigo-100 font-semibold text-[11px]">到80歲</button>
+                  <button type="button" data-ltpreset="life" class="px-2 py-0.5 rounded-md bg-indigo-700 text-white hover:bg-indigo-800 font-semibold text-[11px]">一輩子(滿期)</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] font-semibold text-stone-700">
+                  <input id="ltUseDisc" type="checkbox" checked class="rounded border-stone-300 text-indigo-700" />
+                  套用優惠%
+                </label>
+                <button id="btnCopyLifetimeText" type="button" class="px-2 py-1 rounded-md bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-[11px] font-bold">複製摘要</button>
+              </div>
+            </div>
+
+            <div id="ltKpiGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums"></div>
+
+            <div class="rounded-xl border border-stone-200 bg-white overflow-hidden">
+              <div class="px-3 py-2 bg-stone-50 border-b border-stone-200 flex items-center justify-between text-xs">
+                <span class="font-bold text-stone-800">各張保單與商品總繳統計（依主約分組）</span>
+                <span id="ltRangeLabel" class="text-[11px] text-indigo-700 font-semibold"></span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs border-collapse tabular-nums">
+                  <thead>
+                    <tr class="bg-slate-800 text-white text-[11px]">
+                      <th class="py-2 pl-3 pr-2 text-left">商品名稱／代號</th>
+                      <th class="py-2 px-2 text-center">計費方式</th>
+                      <th class="py-2 px-2 text-center">繳費歲數</th>
+                      <th class="py-2 px-2 text-right">區間總繳</th>
+                      <th class="py-2 pl-2 pr-3 text-right">終身總繳</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ltPolicyBody" class="divide-y divide-stone-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-white p-3">
+              <div class="flex items-center justify-between mb-2 text-xs">
+                <span class="font-bold text-stone-800">各年齡年繳保費趨勢圖</span>
+                <span class="text-[11px] text-stone-400">滑鼠移至長條可看該歲精確金額</span>
+              </div>
+              <div id="ltChartWrap" class="w-full overflow-x-auto"></div>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-white overflow-hidden">
+              <div class="px-3 py-2 bg-stone-50 border-b border-stone-200 flex items-center justify-between text-xs">
+                <span class="font-bold text-stone-800">各歲逐年費率明細表</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer text-[11px] text-stone-600 font-medium">
+                  <input id="ltStep5" type="checkbox" class="rounded border-stone-300 text-indigo-700" />
+                  每 5 歲精簡顯示
+                </label>
+              </div>
+              <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-[11px] border-collapse tabular-nums">
+                  <thead id="ltAgeHead" class="sticky top-0 z-10 bg-slate-800 text-white"></thead>
+                  <tbody id="ltAgeBody" class="divide-y divide-stone-100"></tbody>
+                </table>
+              </div>
+            </div>
+            <p class="text-[11px] text-stone-400">※ 一年期附約依官方各歲費率表逐年推估（SDL 第 2 年起自動套用官方「續保」費率）；平準年期商品於繳費期滿後計為 $0。實際續保費率仍以保險公司公告費率為準。</p>
           </div>
         </div>
       </div>
@@ -1299,6 +1375,246 @@
     function updateRateBadge() {
       const el = document.getElementById("rateTableCountBadge");
       if (el) el.textContent = `已建檔 ${Object.keys(dynamicRateTable).length} 筆費率`;
+    }
+
+    function lookupOfficialAnnualPremiumAtAge(prod, amount, term, targetAge) {
+      const amt = Number(amount) || 0;
+      if (amt <= 0) return null;
+      const age = Number(targetAge) || 0;
+      const sex = state.clientSex || "男";
+      const occ = `${state.clientOccClass || 1}類`;
+      if (prod.code === "TMR") {
+        const b3 = dynamicRateTable[`TMR(前3萬)|${term}|${occ}|ALL`] || dynamicRateTable[`TMR(前3萬)|1年|${occ}|ALL`];
+        const add1 = dynamicRateTable[`TMR(每加1萬)|${term}|${occ}|ALL`] || dynamicRateTable[`TMR(每加1萬)|1年|${occ}|ALL`];
+        if (b3 && Number(b3.rate) > 0) {
+          const extra = Math.max(0, amt - 3);
+          const total = Number(b3.rate) + (add1 && Number(add1.rate) > 0 ? extra * Number(add1.rate) : 0);
+          return Math.round(total);
+        }
+      }
+      const lookupCode = prod.code === "HSV" ? `HSV${amt}` : prod.code;
+      const effAmt = prod.code === "HSV" ? 1 : amt;
+      const isAcc = ACCIDENT_OCC_CODES.has(prod.code) || prod.category === "意外";
+      const keysToTry = isAcc
+        ? [`${lookupCode}|${term}|${occ}|${age}`, `${lookupCode}|${term}|${occ}|ALL`, `${lookupCode}|${term}|${sex}|${age}`]
+        : [`${lookupCode}|${term}|${sex}|${age}`, `${lookupCode}|${term}|ALL|${age}`];
+      for (const k of keysToTry) {
+        const entry = dynamicRateTable[k];
+        if (entry && Number(entry.rate) > 0 && Number(entry.base) > 0) {
+          return Math.round((Number(entry.rate) / Number(entry.base)) * effAmt);
+        }
+      }
+      const prefixes = isAcc
+        ? [`${lookupCode}|${term}|${occ}|`, `${lookupCode}|${term}|${sex}|`]
+        : [`${lookupCode}|${term}|${sex}|`, `${lookupCode}|${term}|ALL|`];
+      for (const pfx of prefixes) {
+        const bands = [];
+        for (const k in dynamicRateTable) {
+          if (!k.startsWith(pfx)) continue;
+          const tail = k.slice(pfx.length);
+          if (/^\d+$/.test(tail)) bands.push(Number(tail));
+        }
+        if (bands.length > 0 && bands.length <= 10) {
+          bands.sort((a, b) => a - b);
+          let best = null;
+          for (const b of bands) { if (b <= age) best = b; }
+          if (best !== null) {
+            const entry = dynamicRateTable[pfx + best];
+            if (entry && Number(entry.rate) > 0 && Number(entry.base) > 0) {
+              return Math.round((Number(entry.rate) / Number(entry.base)) * effAmt);
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function getRateMaxAgeForProd(prod, term) {
+      const ro = dynamicRuleTable[prod.code] || {};
+      let maxA = 0;
+      if (ro.ageRange && typeof ro.ageRange.maxRenewal === "number") maxA = Math.max(maxA, ro.ageRange.maxRenewal);
+      if (ro.ageRange && typeof ro.ageRange.max === "number") maxA = Math.max(maxA, ro.ageRange.max);
+      const lookupCode = prod.code === "HSV" ? `HSV${Number((state.riders[prod.code]||{}).amount)||1}` : prod.code;
+      const tUse = prod.code === "SDL" ? "續保" : term;
+      const pfx = `${lookupCode}|${tUse}|`;
+      for (const k in dynamicRateTable) {
+        if (!k.startsWith(pfx)) continue;
+        const tail = k.split("|")[3];
+        if (tail && /^\d+$/.test(tail)) maxA = Math.max(maxA, Number(tail));
+      }
+      return maxA || 75;
+    }
+
+    let ltState = { fromAge: null, toAge: 80, useDisc: true, step5: false, lastClientAge: null };
+
+    function computeLifetimeProjection(fromAge, toAge, useDisc) {
+      const startAge = Number(state.clientAge) || 0;
+      const { rows } = computeContractSchedule();
+      const prodMap = new Map(getAllProducts().map(p => [p.code, p]));
+      const items = rows.map(r => {
+        const prod = prodMap.get(r.baseCode) || { code: r.baseCode, name: r.name, category: r.category };
+        const t = String(r.term || "1年");
+        const discFactor = useDisc ? (1 - (r.discPct + r.highPremPct) / 100) : 1;
+        const baseY1 = useDisc ? r.discounted : r.annual;
+        let isLevel = false, endAge = startAge, modeLabel = "";
+        const mYr = t.match(/^(\d+)\s*年/);
+        const mAge = t.match(/^(\d+)\s*歲/);
+        if (t.includes("躉")) {
+          isLevel = true; endAge = startAge; modeLabel = "躉繳（1次）";
+        } else if (mYr && Number(mYr[1]) > 1) {
+          isLevel = true; endAge = startAge + Number(mYr[1]) - 1; modeLabel = `平準 ${mYr[1]} 年`;
+        } else if (mAge) {
+          isLevel = true; endAge = Math.max(startAge, Number(mAge[1]) - 1); modeLabel = `平準至 ${mAge[1]} 歲`;
+        } else {
+          isLevel = false;
+          endAge = Math.max(startAge, getRateMaxAgeForProd(prod, t));
+          modeLabel = `自然費率(至${endAge}歲)`;
+        }
+        const byAge = {};
+        let lifeTotal = 0, rangeTotal = 0;
+        for (let a = startAge; a <= endAge; a++) {
+          let prem = 0;
+          if (isLevel) {
+            prem = baseY1;
+          } else if (a === startAge) {
+            prem = baseY1;
+          } else {
+            const renewTerm = prod.code === "SDL" ? "續保" : t;
+            const raw = lookupOfficialAnnualPremiumAtAge(prod, r.amount, renewTerm, a);
+            prem = raw !== null ? Math.round(raw * discFactor) : baseY1;
+          }
+          byAge[a] = prem;
+          lifeTotal += prem;
+          if (a >= fromAge && a <= toAge) rangeTotal += prem;
+        }
+        return { ...r, isLevel, startAge, endAge, modeLabel, byAge, lifeTotal, rangeTotal };
+      });
+
+      const maxEndAge = items.reduce((mx, x) => Math.max(mx, x.endAge), startAge);
+      const effFrom = Math.max(startAge, Number(fromAge) || startAge);
+      const effTo = Math.max(effFrom, Number(toAge) || maxEndAge);
+      const yearly = [];
+      let cumRange = 0, peakAge = effFrom, peakAmt = 0;
+      for (let a = effFrom; a <= effTo; a++) {
+        let sum = 0;
+        items.forEach(it => { sum += (it.byAge[a] || 0); });
+        cumRange += sum;
+        if (sum > peakAmt) { peakAmt = sum; peakAge = a; }
+        yearly.push({ age: a, yearIdx: a - startAge + 1, total: sum, cum: cumRange });
+      }
+      const grandLifeTotal = items.reduce((s, x) => s + x.lifeTotal, 0);
+      return { items, yearly, startAge, maxEndAge, effFrom, effTo, rangeTotal: cumRange, grandLifeTotal, peakAge, peakAmt };
+    }
+
+    function renderLifetimePanel() {
+      const panel = document.getElementById("lifetimeProjectionPanel");
+      if (!panel || panel.classList.contains("hidden")) return;
+      const startAge = Number(state.clientAge) || 0;
+      if (ltState.fromAge === null || ltState.lastClientAge !== startAge) {
+        ltState.fromAge = startAge;
+        if (ltState.toAge < startAge) ltState.toAge = Math.min(95, startAge + 20);
+        ltState.lastClientAge = startAge;
+      }
+      const fInp = document.getElementById("ltFromAge"), tInp = document.getElementById("ltToAge"), dChk = document.getElementById("ltUseDisc");
+      if (fInp && document.activeElement !== fInp) fInp.value = ltState.fromAge;
+      if (tInp && document.activeElement !== tInp) tInp.value = ltState.toAge;
+      if (dChk) dChk.checked = ltState.useDisc;
+
+      const data = computeLifetimeProjection(ltState.fromAge, ltState.toAge, ltState.useDisc);
+      const yrs = Math.max(1, data.effTo - data.effFrom + 1);
+      const lbl = document.getElementById("ltRangeLabel");
+      if (lbl) lbl.textContent = `${data.effFrom} 歲 ～ ${data.effTo} 歲（共 ${yrs} 年｜${ltState.useDisc ? "優惠後" : "原始"}）`;
+
+      const kpi = document.getElementById("ltKpiGrid");
+      if (kpi) {
+        const avgYr = Math.round(data.rangeTotal / yrs), avgMo = Math.round(avgYr / 12);
+        kpi.innerHTML = `
+          <div class="rounded-xl bg-indigo-950 text-white p-3 shadow-sm">
+            <div class="text-[11px] text-indigo-200 font-semibold">${data.effFrom}～${data.effTo} 歲區間總繳（${yrs}年）</div>
+            <div class="text-xl font-extrabold text-amber-300 mt-0.5">$${fmtMoney(data.rangeTotal)}</div>
+            <div class="text-[10px] text-indigo-200 mt-0.5">平均年繳 $${fmtMoney(avgYr)}（約 $${fmtMoney(avgMo)}/月）</div>
+          </div>
+          <div class="rounded-xl bg-rose-50 border border-rose-200 p-3">
+            <div class="text-[11px] text-rose-700 font-semibold">區間單年保費最高峰</div>
+            <div class="text-xl font-extrabold text-rose-900 mt-0.5">$${fmtMoney(data.peakAmt)}</div>
+            <div class="text-[10px] text-rose-600 mt-0.5">出現在 <strong>${data.peakAge} 歲</strong>（第 ${data.peakAge - startAge + 1} 保單年度）</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+            <div class="text-[11px] text-emerald-800 font-semibold">一輩子全單終身總繳（${startAge}～${data.maxEndAge}歲）</div>
+            <div class="text-xl font-extrabold text-emerald-950 mt-0.5">$${fmtMoney(data.grandLifeTotal)}</div>
+            <div class="text-[10px] text-emerald-700 mt-0.5">涵蓋全部 ${data.items.length} 項商品至各自滿期</div>
+          </div>`;
+      }
+
+      const pBody = document.getElementById("ltPolicyBody");
+      if (pBody) {
+        pBody.innerHTML = "";
+        if (!data.items.length) {
+          pBody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-stone-400">尚未加入任何商品</td></tr>`;
+        } else {
+          const grpMap = {};
+          data.items.forEach(it => {
+            if (!grpMap[it.groupIdx]) grpMap[it.groupIdx] = { main: it.parentMain, range: 0, life: 0 };
+            grpMap[it.groupIdx].range += it.rangeTotal;
+            grpMap[it.groupIdx].life += it.lifeTotal;
+          });
+          let lastG = -1;
+          data.items.forEach(it => {
+            if (it.groupIdx !== lastG && it.groupIdx < 999) {
+              lastG = it.groupIdx;
+              const g = grpMap[it.groupIdx];
+              const gh = document.createElement("tr");
+              gh.className = "bg-indigo-50/80 border-t border-indigo-200 font-bold text-indigo-950";
+              gh.innerHTML = `<td colspan="3" class="py-1.5 pl-3 pr-2">主約${cnNum(it.groupIdx)}｜${g.main} 保單合計</td><td class="py-1.5 px-2 text-right text-indigo-800">$${fmtMoney(g.range)}</td><td class="py-1.5 pl-2 pr-3 text-right text-emerald-800">$${fmtMoney(g.life)}</td>`;
+              pBody.appendChild(gh);
+            }
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-stone-50";
+            tr.innerHTML = `
+              <td class="py-1.5 pl-3 pr-2"><span class="px-1 py-0.5 rounded text-[10px] font-bold mr-1 ${it.isRider?"bg-sky-100 text-sky-800":"bg-indigo-700 text-white"}">${it.isRider?"附":"主"}</span><span class="font-bold text-stone-800 mr-1">${it.code}</span><span class="text-stone-600">${it.name}</span></td>
+              <td class="py-1.5 px-2 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${it.isLevel?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}">${it.modeLabel}</span></td>
+              <td class="py-1.5 px-2 text-center text-stone-600">${it.startAge}～${it.endAge}歲</td>
+              <td class="py-1.5 px-2 text-right font-bold text-indigo-950">$${fmtMoney(it.rangeTotal)}</td>
+              <td class="py-1.5 pl-2 pr-3 text-right font-semibold text-stone-700">$${fmtMoney(it.lifeTotal)}</td>`;
+            pBody.appendChild(tr);
+          });
+        }
+      }
+
+      const chartWrap = document.getElementById("ltChartWrap");
+      if (chartWrap) {
+        if (!data.yearly.length || data.peakAmt <= 0) {
+          chartWrap.innerHTML = `<div class="py-6 text-center text-xs text-stone-400">尚無保費資料可繪圖</div>`;
+        } else {
+          const W = Math.max(540, data.yearly.length * 11 + 60), H = 170, padL = 48, padR = 12, padT = 14, padB = 26;
+          const plotW = W - padL - padR, plotH = H - padT - padB;
+          const bw = Math.max(4, plotW / data.yearly.length - 2);
+          const maxV = data.peakAmt * 1.1;
+          const yTicks = [0, 0.5, 1].map(f => {
+            const val = Math.round(maxV * f), y = padT + plotH * (1 - f);
+            return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e7e5e4" stroke-dasharray="3 3"/><text x="${padL-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#78716c">${val>=10000?(val/10000).toFixed(1)+"萬":val}</text>`;
+          }).join("");
+          const bars = data.yearly.map((y, idx) => {
+            const x = padL + idx * (plotW / data.yearly.length) + 1;
+            const h = Math.max(1, (y.total / maxV) * plotH), topY = padT + plotH - h;
+            const isPeak = y.age === data.peakAge;
+            const fill = isPeak ? "#e11d48" : "#4f46e5";
+            const showLbl = idx === 0 || idx === data.yearly.length - 1 || y.age % 5 === 0;
+            return `<rect x="${x.toFixed(1)}" y="${topY.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${isPeak?1:0.82}"><title>${y.age}歲（第${y.yearIdx}年）：年繳 $${fmtMoney(y.total)}｜累計 $${fmtMoney(y.cum)}</title></rect>${showLbl?`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9" fill="#57534e">${y.age}歲</text>`:""}`;
+          }).join("");
+          chartWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-44 min-w-[480px]">${yTicks}${bars}</svg>`;
+        }
+      }
+
+      const aHead = document.getElementById("ltAgeHead"), aBody = document.getElementById("ltAgeBody");
+      if (aHead && aBody) {
+        aHead.innerHTML = `<tr><th class="py-2 px-2 text-center sticky left-0 bg-slate-800">年齡</th>${data.items.map(it=>`<th class="py-2 px-2 text-right whitespace-nowrap">${it.code}</th>`).join("")}<th class="py-2 px-2 text-right whitespace-nowrap bg-indigo-950">當年合計</th><th class="py-2 px-2 text-right whitespace-nowrap bg-slate-900">累計總繳</th></tr>`;
+        const showRows = ltState.step5 ? data.yearly.filter((y, i) => i === 0 || i === data.yearly.length - 1 || y.age % 5 === 0 || y.age === data.peakAge) : data.yearly;
+        aBody.innerHTML = showRows.map(y => {
+          const isPk = y.age === data.peakAge;
+          return `<tr class="${isPk?"bg-rose-50 font-bold":"hover:bg-stone-50"}"><td class="py-1.5 px-2 text-center font-bold sticky left-0 ${isPk?"bg-rose-100 text-rose-900":"bg-white text-stone-800"}">${y.age}歲<span class="text-[9px] text-stone-400 ml-0.5">(${y.yearIdx})</span></td>${data.items.map(it=>{const v=it.byAge[y.age];return `<td class="py-1.5 px-2 text-right ${v?"text-stone-700":"text-stone-300"}">${v?fmtMoney(v):"—"}</td>`;}).join("")}<td class="py-1.5 px-2 text-right font-bold ${isPk?"text-rose-700":"text-indigo-900"}">${fmtMoney(y.total)}</td><td class="py-1.5 px-2 text-right text-stone-600">${fmtMoney(y.cum)}</td></tr>`;
+        }).join("");
+      }
     }
 
     function renderContractPanel() {
@@ -3135,6 +3451,7 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       }
       renderMedicalStagesSvg(values);
       renderContractPanel();
+      renderLifetimePanel();
       document.querySelectorAll("[data-rp]").forEach(el=>{if(document.activeElement===el)return;const c=el.getAttribute("data-rp"),pr=getAllProducts().find(x=>x.code===c);if(!pr)return;const f=getEffectivePremium(pr);el.value=f&&f.annual>0?f.annual:"";const b=document.querySelector(`[data-rb="${c}"]`);if(b&&f){b.textContent=f.source==="official"?"官方":(f.source==="manual"?"手動":"待填");}});
 
       const tbody = document.getElementById("breakdownBody");
@@ -4570,17 +4887,40 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       document.getElementById("medicalStagesSvg").classList.toggle("hidden", mode !== "medical");
       const cPanel = document.getElementById("contractSummaryPanel");
       if (cPanel) cPanel.classList.toggle("hidden", mode !== "contract");
+      const ltPanel = document.getElementById("lifetimeProjectionPanel");
+      if (ltPanel) ltPanel.classList.toggle("hidden", mode !== "lifetime");
       const actCls = "px-3 py-1.5 rounded-lg bg-white text-indigo-900 shadow-xs transition";
       const idleCls = "px-3 py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition";
       document.getElementById("btnViewCross").className = mode === "cross" ? actCls : idleCls;
       document.getElementById("btnViewMedical").className = mode === "medical" ? actCls : idleCls;
       const bCon = document.getElementById("btnViewContract");
       if (bCon) bCon.className = `contract-feature-el ${canSeeContractFeature() ? "" : "hidden "}${mode === "contract" ? actCls : idleCls}`;
+      const bLt = document.getElementById("btnViewLifetime");
+      if (bLt) bLt.className = `contract-feature-el ${canSeeContractFeature() ? "" : "hidden "}${mode === "lifetime" ? actCls : idleCls}`;
       renderAll();
     }
     ["selSaleFilter","selRoleFilter"].forEach(id=>document.getElementById(id)?.addEventListener("change",()=>renderProductSearchDropdown((document.getElementById("inputProductSearch")||{}).value||"",true)));document.getElementById("btnViewCross").addEventListener("click", () => setActiveViewMode("cross"));
     document.getElementById("btnViewMedical").addEventListener("click", () => setActiveViewMode("medical"));
     document.getElementById("btnViewContract")?.addEventListener("click", () => setActiveViewMode("contract"));
+    document.getElementById("btnViewLifetime")?.addEventListener("click", () => setActiveViewMode("lifetime"));
+    document.getElementById("ltFromAge")?.addEventListener("change", e => { ltState.fromAge = Math.max(0, Number(e.target.value) || 0); renderLifetimePanel(); });
+    document.getElementById("ltToAge")?.addEventListener("change", e => { ltState.toAge = Math.max(ltState.fromAge || 0, Number(e.target.value) || 80); renderLifetimePanel(); });
+    document.getElementById("ltUseDisc")?.addEventListener("change", e => { ltState.useDisc = !!e.target.checked; renderLifetimePanel(); });
+    document.getElementById("ltStep5")?.addEventListener("change", e => { ltState.step5 = !!e.target.checked; renderLifetimePanel(); });
+    document.querySelectorAll("[data-ltpreset]").forEach(btn => btn.addEventListener("click", () => {
+      const sa = Number(state.clientAge) || 0, k = btn.getAttribute("data-ltpreset");
+      ltState.fromAge = sa;
+      if (k === "20y") ltState.toAge = sa + 19;
+      else if (k === "life") ltState.toAge = computeLifetimeProjection(sa, 100, ltState.useDisc).maxEndAge;
+      else ltState.toAge = Math.max(sa, Number(k));
+      renderLifetimePanel();
+    }));
+    document.getElementById("btnCopyLifetimeText")?.addEventListener("click", () => {
+      const d = computeLifetimeProjection(ltState.fromAge, ltState.toAge, ltState.useDisc);
+      const lines = [`【${(state.clientName||"客戶").trim()} ${state.clientSex||"男"} ${state.clientAge}歲 終身保費推估】`, `區間：${d.effFrom}～${d.effTo}歲（共${d.effTo-d.effFrom+1}年）總繳 $${fmtMoney(d.rangeTotal)}`, `單年最高：${d.peakAge}歲 $${fmtMoney(d.peakAmt)}`, `全單終身總繳（${d.startAge}～${d.maxEndAge}歲）：$${fmtMoney(d.grandLifeTotal)}`, ""];
+      d.items.forEach(it => lines.push(`${it.isRider?"附約":"主約"} ${it.code} ${it.name}（${it.modeLabel}）：區間 $${fmtMoney(it.rangeTotal)}｜終身 $${fmtMoney(it.lifeTotal)}`));
+      navigator.clipboard?.writeText(lines.join("\n")).then(() => showToast("已複製終身保費推估摘要！"));
+    });
 
     // Wire Sex, Occupation Class, Payment Mode, Global Discount, Copy Contract Text, Rate Table Import
     document.getElementById("inputSex")?.addEventListener("change", e => {
