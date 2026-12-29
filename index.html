@@ -1153,18 +1153,7 @@
 
     // 100% 依正式建議書核對過之官方費率基準（僅收錄已驗證之年齡／性別／職業，絕不臆測未驗證費率）
     // Key format: `${CODE}|${TERM}|${SEX_OR_OCC}|${AGE}` -> { base: baseAmount, rate: annualNTD }
-    const BUILTIN_VERIFIED_RATES = {
-      "XWS5|20年|男|50": { base: 10, rate: 5430 },
-      "HKR5|90歲|男|50": { base: 1000, rate: 16110 },
-      "HSV3|1年|男|50":  { base: 1, rate: 22480 },
-      "SJR1|90歲|男|50": { base: 1000, rate: 6720 },
-      "PCC5|95歲|男|50": { base: 1, rate: 7894 },
-      "ADG|1年|1類|50":  { base: 200, rate: 2460 },
-      "ADH|1年|1類|50":  { base: 50, rate: 4900 },
-      "ADM|1年|1類|50":  { base: 2000, rate: 1320 },
-      "TMR|1年|1類|50":  { base: 10, rate: 2395 },
-      "CIA|20年|男|50":  { base: 100, rate: 60000 }
-    };
+    const BUILTIN_VERIFIED_RATES = {};
 
     let dynamicRateTable = Object.assign({}, BUILTIN_VERIFIED_RATES);
     let activePayMode = "annual"; // annual | semi | quarterly | monthly
@@ -5463,7 +5452,7 @@ ${JSON.stringify(knownList)}
           });
         }
         if (j && j.rates && typeof j.rates === "object") {
-          Object.assign(dynamicRateTable, j.rates); getAllProducts().forEach(pr=>{if(state.riders[pr.code]&&state.riders[pr.code].enabled)ensureRiderMeta(pr.code,pr);});
+          dynamicRateTable = Object.assign({}, j.rates); getAllProducts().forEach(pr=>{if(state.riders[pr.code]&&state.riders[pr.code].enabled)ensureRiderMeta(pr.code,pr);});
           updateRateBadge();
           buildRiderControls();
           renderAll();
