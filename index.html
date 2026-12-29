@@ -1458,6 +1458,7 @@
         const baseY1 = useDisc ? r.discounted : r.annual;
         let isLevel = false, endAge = startAge, modeLabel = "";
         const mYr = t.match(/^(\d+)\s*年/);
+        const rRule = dynamicRuleTable[prod.code] || {}; const rTermAge = (rRule.terms || []).map(x => { const st = typeof x === "string" ? x : (x && x.term) || ""; const mm = st.match(/(\d+)\s*歲/); return mm ? Number(mm[1]) : 0; }).find(n => n > 0) || 0;
         const mAge = t.match(/^(\d+)\s*歲/);
         if (t.includes("躉")) {
           isLevel = true; endAge = startAge; modeLabel = "躉繳（1次）";
@@ -1465,7 +1466,7 @@
           isLevel = true; endAge = startAge + Number(mYr[1]) - 1; modeLabel = `平準 ${mYr[1]} 年`;
         } else if (mAge) {
           isLevel = true; endAge = Math.max(startAge, Number(mAge[1]) - 1); modeLabel = `平準至 ${mAge[1]} 歲`;
-        } else {
+        } else if (rTermAge > 0) { isLevel = true; endAge = Math.max(startAge, rTermAge - 1); modeLabel = `平準至 ${rTermAge} 歲`; } else {
           isLevel = false;
           endAge = Math.max(startAge, getRateMaxAgeForProd(prod, t));
           modeLabel = `自然費率(至${endAge}歲)`;
