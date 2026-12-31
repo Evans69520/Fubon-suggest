@@ -2962,6 +2962,7 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
   * 保額型（unit="萬元"）請填 baseAmount = 100 或 10（代表下方 rules 皆以該萬元保額為基準的實際理賠元數）。
   * 單位／計畫型（unit="單位"）請填 baseAmount = 1（代表下方 rules 皆以「每 1 單位」為基準的實際理賠元數）。
 - 「min」、「max」、「step」依投保規則填入最低保額、最高保額與增減級距；「defaultAmt」填常見投保保額。
+- 【外幣匯率】凡美元（USD）保單一律以「1 美元 = 30 新台幣（匯率 1:30）」換算成新台幣。
 - 「rules」內的所有數值，皆代表「每 baseAmount（如每 1,000 元日額、每 100 萬元保額、或每 1 單位）」所對應的新台幣「元數」，無此給付請填 0：
   - hosp: 疾病住院日額（只看 1~30 天內一般病房＋住院看護＋出院療養加總）
   - misc: 住院醫療雜費上限
@@ -2981,6 +2982,11 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
   - burnMin / burnMax: 重大燒燙傷下限與上限
   - ltcLump: 長期照護險或「疾病＋意外皆啟動」之全失能險一次金（無則填 0）
   - ltcMonthly: 長期照護險或「疾病＋意外皆啟動」之全失能險每月扶助金（若條款為年給付請除以12換算月額，無則填 0；切勿把長照或全失能混入 disMin/disMax）
+
+【外幣保單匯率與單位防呆規則（嚴格遵守）】：
+- 凡幣別為美元（USD）之外幣保單，所有保額、理賠金額與保費一律固定以「1 美元 = 30 新台幣（匯率 1:30）」換算成新台幣，絕不可使用 1:32 或其他匯率；reviewReason 若需註明匯率請寫「試算以匯率 1:30 折算」。
+- 壽險／重傷／防癌／儲蓄／外幣壽險等一次金保單，換算成新台幣後請優先以「萬元」表示（例如美元保額 51,000 元 × 30 = 新台幣 1,530,000 元 = 153 萬元 → 填 unit:"萬元"、amount:153、baseAmount:153、rules.death:1530000）；絕對不可把「51,000 元」直接填成 unit:"萬元", amount:51000 或讓 baseAmount:1 乘以 51,000 倍！
+- 一般壽險／分紅壽險／增額終身壽險內含的「完全失能保險金」屬於壽險身故同額替代給付，切勿填入 ltcLump（長期照護／失能扶助一次金）；僅限真正的長照險或 1~6／1~11 級失能扶助險才填入 ltcLump／ltcMonthly。
 
 【重要排除規則（產險／壽險通用，嚴格遵守）】：
 - 「death（身故）」與「disability（失能）」**只取「一般／基本」身故或失能額度**，**一律排除**任何「增額給付」（唯一例外是「意外住院實支增額」如 P369，請單獨填入 accHospExtra，不要混入 accOut）（例如大眾運輸增額、航空／水陸交通增額、火災／地震／天然災害增額、海外增額、特定節日增額、重大事故加倍等），絕不可把增額加進基本保額或當作上限！
@@ -5055,27 +5061,34 @@ function renderProductSearchDropdown(queryText, forceOpen = false) {
       const unit = ["元", "萬元", "單位"].includes(u.unit) ? u.unit : "單位";
       let base = Number(u.baseAmount) > 0 ? Number(u.baseAmount) : 0;
       const rules = u.rules || {};
+      const maxLump = Math.max(
+        rules.death || 0, rules.ltcLump || 0, rules.ciMax || 0, rules.cInitMax || 0,
+        rules.disMax || 0, rules.burnMax || 0, rules.fracMax || 0, rules.accOut || 0
+      );
 
-      // Smart sanity check: if baseAmount wasn't provided or was set to 1 while rules are clearly full payouts
       if (!base || base === 1) {
         if (unit === "元" && amount >= 100) {
-          // If hosp/accHosp/cHosp >= 100 or any surgery/misc >= 1000, rules were written for the full base amount (typically 1000 or amount)
           if ((rules.hosp || 0) >= 100 || (rules.accHosp || 0) >= 100 || (rules.cHosp || 0) >= 100 ||
-              (rules.surgOutMax || 0) >= 500 || (rules.surgInMax || 0) >= 1000 || (rules.misc || 0) >= 5000) {
+              (rules.surgOutMax || 0) >= 500 || (rules.surgInMax || 0) >= 1000 || (rules.misc || 0) >= 5000 ||
+              maxLump >= 10000) {
             base = amount;
           } else {
             base = 1;
           }
         } else if (unit === "萬元" && amount >= 5) {
-          // If death/ciMax/disMax is > 50,000 per 1萬 (impossible unless written for full amount)
-          if ((rules.death || 0) > 50000 || (rules.ciMax || 0) > 50000 || (rules.disMax || 0) > 50000 ||
-              (rules.cInitMax || 0) > 50000 || (rules.fracMax || 0) > 50000 || (rules.accOut || 0) > 50000) {
+          if (maxLump > 50000) {
             base = amount;
           } else {
             base = 1;
           }
         } else {
           base = 1;
+        }
+      }
+      if (amount > 0 && base > 0 && maxLump > 0) {
+        const projected = maxLump * (amount / base);
+        if (projected >= 100000000 && maxLump >= 100000) {
+          base = amount;
         }
       }
       return { unit, baseAmount: base };
